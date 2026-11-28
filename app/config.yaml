@@ -5,15 +5,14 @@ manifest:
       - "Tell me about yourself."
       - "Show me what you can do, with one example."
       - "Build a meeting-notes agent, then run it on sample notes."
-      - "Get the newest open pull request to merge-ready."
   claude-1:
-    description: "Claude Code, working on this repository."
+    description: "Claude Code, working on any repository you name."
     quick_prompts:
       - "What does this repository do? Answer in five lines."
       - "Add a web-page summary agent and show the diff."
       - "Review app/main.py and list three likely problems."
   codex-1:
-    description: "Codex, working on this repository."
+    description: "Codex, working on any repository you name."
     quick_prompts:
       - "What does this repository do? Answer in five lines."
       - "Find one outdated line in the README and fix it."
