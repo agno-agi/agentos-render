@@ -161,7 +161,8 @@ Set these in `.env` locally and run `docker compose up -d`, or set them in your 
 host's environment settings and redeploy. `docker compose restart` does not read `.env`
 again.
 
-**`claude-1`: `CLAUDE_1_OAUTH_TOKEN`.** On a computer with a browser, run:
+**`claude-1`: `CLAUDE_1_OAUTH_TOKEN`.** On a computer with a browser and Claude Code
+installed, run:
 
 ```sh
 claude setup-token
@@ -174,8 +175,9 @@ coding agent passes it to Claude Code as `CLAUDE_CODE_OAUTH_TOKEN`. The OAuth to
 year and Claude Code does not save it anywhere, so keep it in your secret store.
 
 **`codex-1`: `CODEX_1_AUTH_JSON`.** This is the ChatGPT sign-in (`auth.json`), the way to
-put Codex on a ChatGPT plan today. Make a sign-in that only this coding agent will use, in
-a folder of its own, so it is not the sign-in on your laptop:
+put Codex on a ChatGPT plan today. On a computer with a browser and the Codex CLI
+installed, make a sign-in that only this coding agent will use, in a folder of its own,
+so it is not the sign-in on your laptop:
 
 ```sh
 mkdir -p ~/.codex-1
