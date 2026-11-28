@@ -20,7 +20,9 @@ setup before enabling them.
    `OPENAI_API_KEY` for Codex. An engineer with a plan credential is never given the API key.
 2. In [app/main.py](../app/main.py), uncomment the matching import from
    `agents.engineers` and factory call in the `agents` list. Keep your other agents.
-3. Run `./scripts/format.sh`, rebuild and deploy, then open the agent in AgentOS.
+3. Locally, run `docker compose up -d`. On a host, run `./scripts/format.sh` (it needs the
+   [local development](../README.md#local-development) environment), commit, push and deploy.
+   Then open the agent in AgentOS.
 
 Try:
 
