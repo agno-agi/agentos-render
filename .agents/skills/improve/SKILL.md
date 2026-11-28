@@ -19,7 +19,7 @@ investigate ends with findings. If it is unclear which agent or team to improve,
   the last section.
 
 Say which one you are using before you start. Runs spend model calls and save sessions in the
-application's database, so start small and confirm the database and API you are about to use
+platform's database, so start small and confirm the database and API you are about to use
 are development ones.
 
 ## 2. Find the weaknesses

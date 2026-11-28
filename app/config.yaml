@@ -1,6 +1,6 @@
 manifest:
   superagent:
-    description: "Super Agent builds, runs and manages your agent platform."
+    description: "The one agent you talk to. It runs your agents and coding agents, and builds new ones."
     quick_prompts:
       - "Tell me about yourself."
       - "Ask about my company, let's build our first project."

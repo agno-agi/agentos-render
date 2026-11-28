@@ -1,8 +1,8 @@
 # Run coding agents on AgentOS
 
-Your platform includes two coding engineers: **`claude-1`** (Claude Code) and **`codex-1`** (Codex).
-Enable coding agents to explore code, build features, run checks, and open pull
-requests once you configure GitHub access.
+Your platform includes two coding agents: **`claude-1`** (Claude Code) and **`codex-1`** (Codex).
+Ask Super Agent to give one a piece of work, or talk to one directly. They explore code,
+build features, run checks, and open pull requests once you configure GitHub access.
 
 Start with this platform's repository, use another project, or add a coding-agent
 pair for each repository. First enable an agent, then choose a sandbox for isolation
@@ -13,20 +13,24 @@ and checkpoint recovery.
 The included agents are disabled by default. For a public deployment, complete JWT
 setup before enabling them.
 
-1. Give the engineer a sign-in, in `.env` locally or your hosted environment settings.
-   To run on your plans, set `CLAUDE_1_OAUTH_TOKEN` for `claude-1`, or `CODEX_1_AUTH_JSON`
-   (or `CODEX_1_ACCESS_TOKEN` on ChatGPT Enterprise) for `codex-1`; [the README](../README.md#run-the-engineers-on-your-plans) shows how to
-   make each one. To run on API keys instead, set `ANTHROPIC_API_KEY` for Claude or
-   `OPENAI_API_KEY` for Codex. An engineer with a plan credential is never given the API key.
+1. Give the coding agent a sign-in, in `.env` locally or your hosted environment settings.
+   A plan or an API key both work. For a plan, set `CLAUDE_1_OAUTH_TOKEN` for `claude-1`, or
+   `CODEX_1_AUTH_JSON` (or `CODEX_1_ACCESS_TOKEN` on ChatGPT Enterprise) for `codex-1`;
+   [the README](../README.md#sign-a-coding-agent-in-a-plan-or-an-api-key) shows how to make
+   each one. For an API key, `claude-1` uses `ANTHROPIC_API_KEY` and `codex-1` uses
+   `OPENAI_API_KEY`, which is already set. When both are set the plan is used, and the
+   coding agent is never given the API key.
 2. In [app/main.py](../app/main.py), uncomment the matching import from
-   `agents.engineers` and factory call in the `agents` list. Keep your other agents.
-3. Run `./scripts/format.sh`, rebuild and deploy, then open the agent in AgentOS.
+   `agents.coding_agents` and factory call in the `agents` list. Keep your other agents.
+3. Locally, run `docker compose up -d`. On a host, run `./scripts/format.sh` (it needs the
+   [local development](../README.md#local-development) environment), commit, push and deploy.
+   Then open the agent in AgentOS.
 
 Try:
 
 > Explain this project and suggest three improvements to its agents. Don't change any files yet.
 
-[agents/engineers.py](../agents/engineers.py) defines their models and harness options.
+[agents/coding_agents.py](../agents/coding_agents.py) defines their models and options.
 On the API host, Codex keeps its own command sandbox (`workspace-write`). In a sandbox it runs
 with `full-access`: the sandbox is the boundary, and Codex's own cannot start inside one.
 To disable an agent, comment out its import and factory call and redeploy.
@@ -77,7 +81,7 @@ trusted local development; coding sandboxes receive no socket. Checkpoints persi
 in the project's `tmp/checkpoints` folder while those files remain. Comment the mount
 out again when disabling Docker sandboxes and run `docker compose up -d agentos-api`.
 
-Each engineer's sign-in reaches its sandbox automatically: the plan credential when it has
+Each coding agent's sign-in reaches its sandbox automatically: the plan credential when it has
 one, otherwise the API key. For private repositories and publishing,
 configure [GitHub access](#publish-changes-to-github).
 
@@ -186,7 +190,7 @@ In your API host's environment settings (**Environment** on Render), add:
 | `AGENTCORE_CHECKPOINT_PREFIX` | The printed checkpoint prefix. |
 
 Keep production JWT authorization, database settings, and your agents' model keys and
-plan credentials. Agno gives each engineer's sandbox that engineer's sign-in. For IAM user keys, remove stale
+plan credentials. Agno gives each coding agent's sandbox that coding agent's sign-in. For IAM user keys, remove stale
 `AWS_PROFILE` or `AWS_SESSION_TOKEN` settings from the hosted API.
 
 Confirm sandboxes and the repository are configured in `app/sandbox.py`, and the
@@ -314,7 +318,7 @@ You can run several Claude and Codex agents on the same platform: a pair for the
 platform, another for your website, and another for your backend. Give each agent a
 unique ID and its own repository configuration.
 
-The included factories make the engineers for `REPOSITORY` in `app/sandbox.py`: `claude-1`
+The included factories make the coding agents for `REPOSITORY` in `app/sandbox.py`: `claude-1`
 and `codex-1`, then `claude-2` and `codex-2` when you pass a number. For another repository,
 add agents with IDs of their own. Configure a sandbox first.
 
@@ -376,10 +380,14 @@ agents=[
 
 This adds **Platform Claude**, **Platform Codex**, **Website Claude**, and **Website Codex**.
 Remove either constructor if you only want one coding agent per repository. As written they
-run on API keys; pass `oauth_token` or `auth_json` as `agents/engineers.py` does to put one
-on a plan. Add their suggested prompts to [app/config.yaml](../app/config.yaml), then format and redeploy.
+run on API keys; pass `oauth_token` or `auth_json` as `agents/coding_agents.py` does to put one
+on a plan, and give each its own sign-in. Add their suggested prompts to [app/config.yaml](../app/config.yaml), then format and redeploy.
 
 </details>
+
+A Company Task reaches one of these agents only when the Task's Goal has a git Source
+with exactly that repository's URL. Add the Source to a Goal in `app/company.py` or on
+the Company page. A Task with no Goal is refused.
 
 Each conversation has its own checkout and sandbox state. Share work through Git
 commits and PRs. Scope GitHub credentials to the intended repositories; different

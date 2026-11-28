@@ -1,8 +1,12 @@
 # AgentOS Render template
 
-This is a thin application over Agno. Application wiring and policy live here. Super Agent
-(`superagent`), Platform Builder, Studio, authorization, the durable queue and sandbox
-lifecycle belong in the Agno SDK. `CLAUDE.md` links to this file.
+This repository is the configuration of one AgentOS: which agents it serves, what Super
+Agent can use, where it stores its data and how it is deployed. People talk to one agent,
+Super Agent (`superagent`), and it runs the others. To change the platform, change this
+repository, have a person review the change and deploy it.
+
+Super Agent, Platform Builder, Mini Agent, Studio, authorization, the durable queue and
+sandbox lifecycle belong to Agno. `CLAUDE.md` links to this file.
 
 ## Working rules
 
@@ -31,19 +35,18 @@ Read the matching skill in `.agents/skills/` before starting; `.claude/skills` l
 
 | Path | What it holds |
 | --- | --- |
-| `app/main.py` | The AgentOS: database, Super Agent, Company, queue and registered agents. |
+| `app/main.py` | The AgentOS: database, Super Agent, Company, queue and registered agents. Super Agent gets `GithubTools(read_only=True)` when a GitHub token is set; keep it read-only. |
 | `app/company.py` | Goal, Source and Routine declarations. |
 | `app/config.yaml` | Descriptions and quick prompts shown in the UI. Every quick prompt is ten words or fewer. |
 | `app/registry.py` | What Studio can build with, plus web tools, shared knowledge, learning and notes. |
 | `app/settings.py` | Model factories. |
 | `app/interfaces.py` | MCP tools and OAuth; optional Slack. |
-| `app/github.py` | Read-only GitHub functions for Super Agent, given only when a GitHub token is set. Never add a function that writes. |
 | `app/sandbox.py` | Sandbox switch, provider, repository and checkpoints. |
-| `agents/` | Application agents, including the Claude and Codex coding agents. |
-| `workflows/` | Application workflows. `merge_ready.py` is "PR to merge-ready", registered only when both engineers are enabled and sandboxed. |
+| `agents/` | Agents declared in code, including the Claude and Codex coding agents. |
+| `workflows/` | Workflows declared in code. `merge_ready.py` is "PR to merge-ready", registered only when both coding agents are enabled and sandboxed. |
 | `db/` | The shared PostgreSQL database and knowledge creation. |
 | `evals/` | Eval cases and the CLI entrypoint. |
-| `scripts/` | Setup, validation, image build and the AWS sandbox helper. |
+| `scripts/` | Setup, validation and the AWS sandbox helper. |
 | `compose.yaml`, `Dockerfile`, `render.yaml` | Local stack, API and sandbox images, Render Blueprint. |
 
 ## Develop
@@ -127,16 +130,17 @@ not show the deploy or your real data; say so in the pull request.
 - Declarations seed the database once. Saved Goals, Sources and Routines keep later edits,
   so change saved records through the UI or API, not only in code.
 - Leave Routine executors unset to use Agno's default. Explicit executors must be registered
-  application agents, teams or workflows.
+  agents, teams or workflows.
 - Assign sandboxed coding Tasks explicitly to `claude-1` or `codex-1`.
 
 ## Coding agents and sandboxes
 
-Setup is in [docs/harnesses.md](docs/harnesses.md). When changing this code:
+Setup is in [docs/coding-agents.md](docs/coding-agents.md). When changing this code:
 
-- The engineers `claude-1` and `codex-1` are declared in `agents/engineers.py` and stay off until
+- The coding agents `claude-1` and `codex-1` are declared in `agents/coding_agents.py` and stay off until
   their factories are enabled in `app/main.py`. Keep their IDs. Each is one worker with one
-  sign-in: `CLAUDE_1_OAUTH_TOKEN` and `CODEX_1_AUTH_JSON` (or `CODEX_1_ACCESS_TOKEN`) put them on plans, and an engineer on
+  sign-in: `CLAUDE_1_OAUTH_TOKEN` and `CODEX_1_AUTH_JSON` (or `CODEX_1_ACCESS_TOKEN`) put them on plans; with none
+  set they use `ANTHROPIC_API_KEY` and `OPENAI_API_KEY`, which is a supported choice. A coding agent on
   a plan must never be given the API key. `codex-1` on a plan runs one piece of work at a time.
 - Without a sandbox they run in the project root on the API host. With `SANDBOX_ENABLED = True`
   in `app/sandbox.py` they run in a sandbox with their own checkout of `REPOSITORY`, which
@@ -148,7 +152,7 @@ Setup is in [docs/harnesses.md](docs/harnesses.md). When changing this code:
 - Runtime ARNs, buckets and tokens come from the environment and are never committed.
   Checkpoints go to `tmp/checkpoints` locally and S3 when hosted, not PostgreSQL.
 - Company declares a Git Source for `REPOSITORY` on the maintenance Goal when it is set. Keep
-  the two the same: a Task goes to a sandboxed engineer only when its Goal has a saved Git
+  the two the same: a Task goes to a sandboxed coding agent only when its Goal has a saved Git
   Source that matches `REPOSITORY.url`. A Task with no Goal is refused.
 
 ## Production
