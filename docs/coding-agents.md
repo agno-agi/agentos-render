@@ -381,9 +381,13 @@ agents=[
 This adds **Platform Claude**, **Platform Codex**, **Website Claude**, and **Website Codex**.
 Remove either constructor if you only want one coding agent per repository. As written they
 run on API keys; pass `oauth_token` or `auth_json` as `agents/coding_agents.py` does to put one
-on a plan. Add their suggested prompts to [app/config.yaml](../app/config.yaml), then format and redeploy.
+on a plan, and give each its own sign-in. Add their suggested prompts to [app/config.yaml](../app/config.yaml), then format and redeploy.
 
 </details>
+
+A Company Task reaches one of these agents only when the Task's Goal has a git Source
+with exactly that repository's URL. Add the Source to a Goal in `app/company.py` or on
+the Company page. A Task with no Goal is refused.
 
 Each conversation has its own checkout and sandbox state. Share work through Git
 commits and PRs. Scope GitHub credentials to the intended repositories; different
