@@ -115,8 +115,9 @@ and checkpoint recovery.
 
 The engineers are `claude-1` and `codex-1`. Each is one worker with one sign-in of its
 own. Give an engineer a plan credential and its work is billed to that plan, not to an
-API key. Set the credentials in `.env` locally, or in your API host's environment
-settings, and restart.
+API key. Set the credentials in `.env` locally and run `docker compose up -d`, or set
+them in your API host's environment settings and redeploy. `docker compose restart`
+does not read `.env` again.
 
 **`claude-1`: `CLAUDE_1_OAUTH_TOKEN`.** On a computer with a browser, run:
 
