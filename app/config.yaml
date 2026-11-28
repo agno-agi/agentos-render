@@ -3,7 +3,7 @@ manifest:
     description: "The one agent you talk to. It runs your agents and coding agents, and builds new ones."
     quick_prompts:
       - "Tell me about yourself."
-      - "What can I do here? Show me one example."
+      - "Show me what you can do, with one example."
       - "Build a meeting-notes agent, then run it on sample notes."
       - "Get the newest open pull request to merge-ready."
   claude-1:
