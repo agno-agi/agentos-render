@@ -2,7 +2,7 @@
 
 AgentOS is an open-source agent platform that runs on your own cloud. You talk to one
 agent, **Super Agent**. It runs the others: the agents, teams and workflows you build,
-and Claude Code and Codex working as coding agents on your repository. Ask it for an
+and Claude Code and Codex working as coding agents on your repositories. Ask it for an
 answer, for a new agent, or for a piece of work that it tracks until a person has
 reviewed it.
 
@@ -227,14 +227,14 @@ git push -u origin HEAD
 ```
 
 Your work now goes to your repository; `upstream` keeps the template available for
-updates. If you use sandboxes, also set your repository URL and branch in the
-[sandbox configuration](docs/coding-agents.md#sandboxes-and-checkpoints).
+updates.
 
 Coding agents push with `GH_TOKEN`. Every coding agent run uses this one token, so a push carries
-the token's rights, not the rights of the person who asked. Use a
-[fine-grained token](docs/coding-agents.md#publish-changes-to-github) limited to this one
-repository that can push branches and open pull requests, with no admin rights, and
-protect `main` so nothing lands without a review.
+the token's rights, not the rights of the person who asked. A coding agent works on any
+repository you name, and reaches every repository the token reaches. Use a
+[fine-grained token](docs/coding-agents.md#publish-changes-to-github) limited to the
+repositories you mean, that can push branches and open pull requests, with no admin rights,
+and protect `main` so nothing lands without a review.
 
 ## Deploy to Render
 
