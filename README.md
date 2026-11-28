@@ -133,6 +133,10 @@ Without a sandbox, coding agents run on the API host with its file and credentia
 [Sandboxes](docs/coding-agents.md#sandboxes-and-checkpoints) provide isolated execution
 and checkpoint recovery.
 
+The maintenance Routine gives its Tasks to Mini Agent, which does not change code. After
+you turn a coding agent on, open the Routine on the Company page and add a line to its
+instructions, such as "Use codex-1 for code changes."
+
 ### Sign a coding agent in: a plan or an API key
 
 Each coding agent is one worker with one sign-in of its own. Both ways are supported:
