@@ -1,20 +1,38 @@
-# AgentOS: The self-managing agent platform
+# AgentOS: an agent platform for your team, on your own cloud
 
-AgentOS is an open-source agent platform that runs in your cloud. It comes with a **Super Agent** that builds agents, coordinates their work, and helps you manage the platform. Ask it to run an agent, create a workflow, or break a larger goal into Projects and Tasks.
+AgentOS is an open-source agent platform that runs on your own cloud. You talk to one
+agent, **Super Agent**. It runs the others: the agents, teams and workflows you build,
+and Claude Code and Codex working as coding agents on your repository. Ask it for an
+answer, for a new agent, or for a piece of work that it tracks until a person has
+reviewed it.
 
-Built with [Agno](https://github.com/agno-agi/agno), AgentOS brings together:
+This repository is the server's configuration: which agents it serves, what Super Agent
+can use, where it stores its data and how it is deployed. To change your platform, change
+this repository, review the change and deploy it.
 
-- **Agents, teams, and workflows** you build in Python, Studio, or through Super Agent.
-- **Memory, knowledge, and storage** backed by your own PostgreSQL database.
-- **Permissions, human approvals, and scheduling** for managing work.
-- **An API and MCP server** to use your agents in products, Claude, and ChatGPT.
+Built with [Agno](https://github.com/agno-agi/agno), it gives you:
+
+- **Super Agent**, the one agent your team talks to: in the AgentOS UI, in Slack or
+  through MCP.
+- **Agents, teams and workflows** you build in Python, in Studio or by asking Super Agent.
+- **Coding agents**: Claude 1 (Claude Code) and Codex 1 (Codex). They are off until you
+  turn them on.
+- **Company**: Goals, Projects, Tasks and scheduled Routines, so work is on record and a
+  person reviews it.
+- **Your own database and roles**: conversations, memory and knowledge stay in your
+  PostgreSQL, and roles decide who can do what.
+- **An API and MCP server** to use your agents from your products, Claude and ChatGPT.
+
+The platform does not update itself. A weekly Routine, off by default, checks for new
+Agno releases and proposes the upgrade as a Task. A coding agent can then prepare the
+change for you to review, merge and deploy.
 
 Use the [AgentOS UI](https://os.agno.com) to chat with agents, inspect runs and traces,
 and track their work. This template runs locally with Docker and deploys to Render.
 
 ## Get started
 
-Give this prompt to your coding agent:
+Give this prompt to Claude Code, Codex or another coding agent on your computer:
 
 ```text
 Help me set up my agent platform and build my first agent.
@@ -50,21 +68,22 @@ Once [localhost:8000/docs](http://localhost:8000/docs) loads:
 
 ## Put Super Agent to work
 
-Start with a concrete request:
+Super Agent is where every request starts. Give it a concrete one:
 
 > Build an agent that turns meeting notes into decisions and action items, then run it on these notes: …
 
-Super Agent can use your existing agents or build one for the job. Agents it builds
+Super Agent runs an agent you already have or builds one for the job. Agents it builds
 appear in the Agents list and are available through the API and MCP.
 
-For ongoing work, ask it to create a Project:
+For work that takes more than one answer, ask it for a Project:
 
 > Propose a Project to build a customer support agent. Break it into Tasks for my review.
 
 The **Company** page keeps track of Goals, Projects, Tasks, and scheduled Routines.
 You can approve work, assign it, review results, and request changes there or through
-Super Agent. Goals describe ongoing responsibilities; Projects and Tasks organize
-specific work; Routines run on a schedule.
+Super Agent. A Goal is a standing aim with no end date; a Project is an outcome that
+finishes; a Task is one piece of work for one agent; a Routine runs on a schedule and
+proposes work.
 
 This template includes a weekly maintenance Routine that reviews the platform for
 relevant Agno updates, security issues, and quality problems. It is **disabled by
@@ -86,8 +105,8 @@ platform starts as before and Super Agent says it has no GitHub access.
 
 ## Skills
 
-This repo includes skills for building and managing your agent platform. Ask your
-coding agent to follow the relevant skill:
+This repository includes skills for changing it. Ask the coding agent on your computer
+to follow the one that fits:
 
 | Task | Skill |
 | --- | --- |
@@ -99,7 +118,9 @@ coding agent to follow the relevant skill:
 
 ## Coding agents
 
-This repo comes with **Claude Code** and **Codex** agents. Work with them directly in AgentOS or ask Super Agent to delegate work to them.
+The platform has two coding agents: **Claude 1** (`claude-1`, Claude Code) and **Codex 1**
+(`codex-1`, Codex). Ask Super Agent to give one a piece of work, or talk to one directly
+in AgentOS.
 
 They're **off by default**. Follow the [coding agents guide](docs/coding-agents.md) to
 enable them and configure credentials and sandboxes.
@@ -181,7 +202,8 @@ What to expect:
 
 ## Make this platform yours
 
-Create an empty private GitHub repository, then point this checkout at it:
+This repository is your platform's configuration, so keep it in a repository of your
+own. Create an empty private GitHub repository, then point this checkout at it:
 
 ```sh
 git remote rename origin upstream
@@ -201,10 +223,10 @@ protect `main` so nothing lands without a review.
 
 ## Deploy to Render
 
-Ask your coding agent to follow
+Ask the coding agent on your computer to follow
 [/deploy-platform](.agents/skills/deploy-platform/SKILL.md), or:
 
-1. Push your application to GitHub. In Render, choose **New → Blueprint**, connect
+1. Push your repository to GitHub. In Render, choose **New → Blueprint**, connect
    the repository, and select your branch and [render.yaml](render.yaml).
 2. Enter `OPENAI_API_KEY` and set `RUNTIME_ENV=dev` for initial setup. The Blueprint
    creates an API service and PostgreSQL database. Review the resources and deploy.
@@ -248,7 +270,7 @@ from the repository root. If another environment is active, run `deactivate` fir
 source .venv/bin/activate
 ```
 
-The setup script installs the application and development dependencies into `.venv`.
+The setup script installs the platform's dependencies and the development tools into `.venv`.
 After making changes, format your code and check formatting, lint, and types:
 
 ```sh

@@ -1,8 +1,12 @@
 # AgentOS Render template
 
-This is a thin application over Agno. Application wiring and policy live here. Super Agent
-(`superagent`), Platform Builder, Studio, authorization, the durable queue and sandbox
-lifecycle belong in the Agno SDK. `CLAUDE.md` links to this file.
+This repository is the configuration of one AgentOS: which agents it serves, what Super
+Agent can use, where it stores its data and how it is deployed. People talk to one agent,
+Super Agent (`superagent`), and it runs the others. To change the platform, change this
+repository, have a person review the change and deploy it.
+
+Super Agent, Platform Builder, Mini Agent, Studio, authorization, the durable queue and
+sandbox lifecycle belong to Agno. `CLAUDE.md` links to this file.
 
 ## Working rules
 
@@ -38,7 +42,7 @@ Read the matching skill in `.agents/skills/` before starting; `.claude/skills` l
 | `app/settings.py` | Model factories. |
 | `app/interfaces.py` | MCP tools and OAuth; optional Slack. |
 | `app/sandbox.py` | Sandbox switch, provider, repository and checkpoints. |
-| `agents/` | Application agents, including the Claude and Codex coding agents. |
+| `agents/` | Agents declared in code, including the Claude and Codex coding agents. |
 | `db/` | The shared PostgreSQL database and knowledge creation. |
 | `evals/` | Eval cases and the CLI entrypoint. |
 | `scripts/` | Setup, validation, image build and the AWS sandbox helper. |
@@ -125,7 +129,7 @@ not show the deploy or your real data; say so in the pull request.
 - Declarations seed the database once. Saved Goals, Sources and Routines keep later edits,
   so change saved records through the UI or API, not only in code.
 - Leave Routine executors unset to use Agno's default. Explicit executors must be registered
-  application agents, teams or workflows.
+  agents, teams or workflows.
 - Assign sandboxed coding Tasks explicitly to `claude-1` or `codex-1`.
 
 ## Coding agents and sandboxes

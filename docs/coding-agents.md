@@ -1,8 +1,8 @@
 # Run coding agents on AgentOS
 
 Your platform includes two coding agents: **`claude-1`** (Claude Code) and **`codex-1`** (Codex).
-Enable coding agents to explore code, build features, run checks, and open pull
-requests once you configure GitHub access.
+Ask Super Agent to give one a piece of work, or talk to one directly. They explore code,
+build features, run checks, and open pull requests once you configure GitHub access.
 
 Start with this platform's repository, use another project, or add a coding-agent
 pair for each repository. First enable an agent, then choose a sandbox for isolation

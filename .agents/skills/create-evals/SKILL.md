@@ -12,7 +12,7 @@ so a regression shows up as a failed case. Read [`AGENTS.md`](../../../AGENTS.md
 
 Evals need PostgreSQL running and the project venv (`./scripts/venv_setup.sh`, then
 `source .venv/bin/activate`). They do not need the API. Each run spends model calls and saves
-its session and result in the application's database.
+its session and result in the platform's database.
 
 ## 1. Choose what to test
 

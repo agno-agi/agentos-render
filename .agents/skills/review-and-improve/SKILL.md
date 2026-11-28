@@ -20,13 +20,15 @@ Review the files the user named. For the whole repository, check that:
   `app/main.py` and described in `app/config.yaml`.
 - README, `AGENTS.md`, `example.env` and the skills name files, commands, settings and
   defaults that exist and work.
+- They tell one story in the same words: people talk to Super Agent, it runs the other
+  agents and the coding agents, and this repository is the platform's configuration.
 - What the docs say about Studio, knowledge, learning and notes matches `app/registry.py`.
 - Eval cases in `evals/cases.py` target agents and tools that exist.
 - Sandbox, MCP and deployment docs match `app/sandbox.py`, `app/interfaces.py`,
   `compose.yaml`, `Dockerfile` and `render.yaml`.
 - Skill links resolve and each skill hands off to the right next skill.
 
-Super Agent, Platform Builder and Mini Agent belong to Agno; do not add application copies of
+Super Agent, Platform Builder and Mini Agent belong to Agno; do not add copies of
 them. Before renaming or removing a component, check saved schedules and Studio references.
 
 ## 2. Verify

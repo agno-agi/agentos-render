@@ -1,25 +1,26 @@
 ---
 name: deploy-platform
-description: Prepare a GitHub repository, deploy AgentOS through a Render Blueprint, configure authentication, and verify the live application. Use for first deployment, redeployment, or production configuration changes.
+description: Prepare a GitHub repository, deploy AgentOS through a Render Blueprint, configure authentication, and verify the live platform. Use for first deployment, redeployment, or production configuration changes.
 ---
 
 # Deploy the Platform on Render
 
-Help the user deploy their application through the Render dashboard. Prepare the
-repository, guide the Blueprint setup, and verify the authenticated application.
-Read `AGENTS.md`, [render.yaml](../../../render.yaml), and the application's settings.
+Help the user deploy their platform through the Render dashboard. This repository is the
+platform's configuration: Render builds and runs what is pushed. Prepare the repository,
+guide the Blueprint setup, and verify the platform once it asks for sign-in.
+Read `AGENTS.md`, [render.yaml](../../../render.yaml), and `example.env`.
 Use the current [Render Blueprint docs](https://render.com/docs/infrastructure-as-code)
 when dashboard details are uncertain.
 
 ## 1. Prepare the GitHub repository
 
-Inspect the Git remotes, branch, and application changes. Reuse the user's repository
+Inspect the Git remotes, branch, and uncommitted changes. Reuse the user's repository
 if one exists. Otherwise, establish the GitHub owner, repository name, and visibility,
 then help create it using the available GitHub integration or `gh repo create`.
 Use a private repository unless the user wants it public.
 
 Keep the template remote as `upstream` and make the user's repository `origin`.
-Commit the application without credentials or local artifacts and push the
+Commit the repository without credentials or local artifacts and push the
 deployment branch; it must include the user's agents, `Dockerfile` and root
 `render.yaml`. Help the user give Render's GitHub connection access to the repository.
 
@@ -68,7 +69,7 @@ secret, save and deploy, then connect the client to `<AGENTOS_URL>/mcp`. The use
 enters that secret on the consent page. Preserve an existing secret during updates
 and never print credentials. Coding clients can use `uvx agno connect --url <AGENTOS_URL>`.
 
-## 4. Verify the application
+## 4. Verify the platform
 
 Complete setup only after the production redeploy passes these checks:
 
@@ -87,13 +88,13 @@ Check that the Blueprint's project shows the API service and the PostgreSQL data
 in its **Production** environment. Give the user the live URL, the project and
 Blueprint links, and the verification results.
 
-## Updating the application
+## Updating the platform
 
 Push code to the connected branch and check the resulting deploy. If auto-deploy
 is disabled, choose **Manual Deploy → Deploy latest commit**. Edit production
 settings in **Environment** and save and deploy. Keep infrastructure changes in
 `render.yaml`; Blueprint sync can overwrite conflicting dashboard settings.
-Preserve the database and saved application state during updates.
+Preserve the database and everything saved in it during updates.
 
 When requested, follow [sandboxes](../../../docs/coding-agents.md) for hosted coding agent
 execution and durable checkpoints, or [scaling](../../../docs/scaling.md) for replicas.
