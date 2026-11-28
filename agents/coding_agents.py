@@ -12,14 +12,11 @@ from typing import Any
 from agno.agents.claude import ClaudeAgent
 from agno.agents.codex import CodexAgent
 
-from app.sandbox import REPOSITORY, sandbox_provider
+from app.sandbox import REPOSITORIES, sandbox_provider
 from db import get_postgres_db
 
 db = get_postgres_db()
 sandbox = sandbox_provider()
-if sandbox is not None and REPOSITORY is None:
-    raise ValueError("Set REPOSITORY in app/sandbox.py before enabling a sandbox.")
-repository = None if sandbox is None else REPOSITORY
 cwd = str(Path(__file__).resolve().parents[1]) if sandbox is None else None
 
 
@@ -41,7 +38,7 @@ def create_claude_agent(number: int = 1) -> ClaudeAgent:
         db=db,
         cwd=cwd,
         sandbox=sandbox,
-        repository=repository,
+        repositories=REPOSITORIES,
         system_prompt={"type": "preset", "preset": "claude_code"},
         permission_mode="auto",
         **credential("oauth_token", f"CLAUDE_{number}_OAUTH_TOKEN"),
@@ -58,7 +55,7 @@ def create_codex_agent(number: int = 1) -> CodexAgent:
         db=db,
         cwd=cwd,
         sandbox=sandbox,
-        repository=repository,
+        repositories=REPOSITORIES,
         # Codex wraps each command in a sandbox of its own, which cannot start inside a sandbox
         # container. A sandboxed coding agent is confined by its sandbox; on the API host Codex's own
         # sandbox is the only protection, so it stays.
