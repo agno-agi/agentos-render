@@ -1,7 +1,7 @@
 """Claude and Codex coding agents
 =============================
 
-Each coding agent uses its own subscription and credentials.
+Each coding agent has its own sign-in: a plan when its setting is given, else the API key.
 Start with claude-1, codex-1, add claude-2, codex-2 when needed.
 """
 
@@ -24,7 +24,7 @@ cwd = str(Path(__file__).resolve().parents[1]) if sandbox is None else None
 
 
 def credential(parameter: str, setting: str) -> dict[str, Any]:
-    """The coding agent's subscription credentials.
+    """The coding agent's plan sign-in, when its setting is given.
 
     A setting that is present but empty is passed on, so the run fails and says so
     instead of quietly using the API key.

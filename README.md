@@ -133,13 +133,29 @@ Without a sandbox, coding agents run on the API host with its file and credentia
 [Sandboxes](docs/coding-agents.md#sandboxes-and-checkpoints) provide isolated execution
 and checkpoint recovery.
 
-### Run the coding agents on your plans
+### Sign a coding agent in: a plan or an API key
 
-The coding agents are `claude-1` and `codex-1`. Each is one worker with one sign-in of its
-own. Give a coding agent a plan credential and its work is billed to that plan, not to an
-API key. Set the credentials in `.env` locally and run `docker compose up -d`, or set
-them in your API host's environment settings and redeploy. `docker compose restart`
-does not read `.env` again.
+Each coding agent is one worker with one sign-in of its own. Both ways are supported:
+
+- **A plan you already pay for.** `claude-1` runs on a Claude plan with
+  `CLAUDE_1_OAUTH_TOKEN`. `codex-1` runs on a ChatGPT plan with `CODEX_1_AUTH_JSON`, or
+  with `CODEX_1_ACCESS_TOKEN` on ChatGPT Enterprise. The work is billed to that plan.
+- **An API key.** With no plan sign-in, `claude-1` uses `ANTHROPIC_API_KEY` and `codex-1`
+  uses `OPENAI_API_KEY`, the key the platform already has. The work is billed at API
+  prices.
+
+Which one a coding agent uses:
+
+| What is set | What it uses |
+| --- | --- |
+| A plan sign-in and an API key | The plan. The coding agent is never given the API key, on the API host or in a sandbox. Your other agents still use the key. |
+| An API key and no plan sign-in | The API key. For `codex-1` this is every time you give it no plan sign-in, because `OPENAI_API_KEY` is always set. |
+| Neither (`claude-1` only) | Nothing: it has no way to sign in and its run fails. |
+| A plan sign-in that is empty, expired or refused | Nothing: its run fails and says so. It does not switch to the API key. |
+
+Set these in `.env` locally and run `docker compose up -d`, or set them in your API
+host's environment settings and redeploy. `docker compose restart` does not read `.env`
+again.
 
 **`claude-1`: `CLAUDE_1_OAUTH_TOKEN`.** On a computer with a browser, run:
 
@@ -183,16 +199,8 @@ against a real Enterprise workspace.
 
 Treat these values like passwords. Never commit them or paste them into a chat.
 
-What to expect:
+Two more things to know:
 
-- **A plan credential and an API key are both set.** The plan is used. A coding agent with a
-  plan credential is never given `ANTHROPIC_API_KEY` or `OPENAI_API_KEY`, on the API host
-  or in a sandbox, so its work cannot be billed to the key. Your other agents still use
-  the keys.
-- **Only an API key is set.** The coding agent uses the key, billed at API prices.
-- **The plan credential is missing, expired or refused.** The coding agent's run fails and
-  says so. It does not fall back to the API key. A setting that is present but empty
-  counts as missing.
 - **`codex-1` on a ChatGPT sign-in does one piece of work at a time.** A second Task or queued run
   waits for the first to finish. A direct request while it is working is answered with
   "codex-1 is busy". `claude-1` is not limited.

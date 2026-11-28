@@ -138,7 +138,8 @@ Setup is in [docs/coding-agents.md](docs/coding-agents.md). When changing this c
 
 - The coding agents `claude-1` and `codex-1` are declared in `agents/coding_agents.py` and stay off until
   their factories are enabled in `app/main.py`. Keep their IDs. Each is one worker with one
-  sign-in: `CLAUDE_1_OAUTH_TOKEN` and `CODEX_1_AUTH_JSON` (or `CODEX_1_ACCESS_TOKEN`) put them on plans, and a coding agent on
+  sign-in: `CLAUDE_1_OAUTH_TOKEN` and `CODEX_1_AUTH_JSON` (or `CODEX_1_ACCESS_TOKEN`) put them on plans; with none
+  set they use `ANTHROPIC_API_KEY` and `OPENAI_API_KEY`, which is a supported choice. A coding agent on
   a plan must never be given the API key. `codex-1` on a plan runs one piece of work at a time.
 - Without a sandbox they run in the project root on the API host. With `SANDBOX_ENABLED = True`
   in `app/sandbox.py` they run in a sandbox with their own checkout of `REPOSITORY`, which
