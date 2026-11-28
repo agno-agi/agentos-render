@@ -75,9 +75,10 @@ Dependencies are declared in `pyproject.toml`. After changing them, run
 
 ## Company
 
-- `app/company.py` declares the `AgentOS` Goal and its `agentos-maintenance` Routine:
-  Mondays at 09:00 UTC, disabled by default, proposing work and accepting nothing.
-  It is enabled from the Company page in the AgentOS UI, and each run spends model calls.
+- `app/company.py` declares the `AgentOS maintenance` Goal (id `this-agentos`) and its
+  `agentos-maintenance` Routine: Mondays at 09:00 UTC, disabled by default, proposing work and
+  accepting nothing. It is enabled from the Company page in the AgentOS UI, and each run spends
+  model calls.
 - Declarations seed the database once. Saved Goals, Sources and Routines keep later edits,
   so change saved records through the UI or API, not only in code.
 - Leave Routine executors unset to use Agno's default. Explicit executors must be registered
@@ -101,8 +102,9 @@ Setup is in [docs/harnesses.md](docs/harnesses.md). When changing this code:
   in the API container; sandboxes must not receive it.
 - Runtime ARNs, buckets and tokens come from the environment and are never committed.
   Checkpoints go to `tmp/checkpoints` locally and S3 when hosted, not PostgreSQL.
-- Company declares a Git Source for `REPOSITORY` when it is set. Keep the two the same;
-  sandboxed Company Tasks need a saved Git Source that matches `REPOSITORY.url`.
+- Company declares a Git Source for `REPOSITORY` on the maintenance Goal when it is set. Keep
+  the two the same: a Task goes to a sandboxed engineer only when its Goal has a saved Git
+  Source that matches `REPOSITORY.url`. A Task with no Goal is refused.
 
 ## Production
 
