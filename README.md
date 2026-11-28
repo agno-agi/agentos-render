@@ -253,6 +253,12 @@ Initial setup is unauthenticated; complete the authorization step before using t
 platform in production. Verify that the UI connects and `/agents` rejects requests
 without a token. Keep `RUNTIME_ENV=prd` on subsequent deployments.
 
+With sign-in on, each new person starts with the `member` role, which can see and run
+your agents, teams and workflows. Only the `platform` role can run Super Agent, use
+Company and build components, so give it to the people who should have it, in the
+AgentOS UI's user management or through the `/authz` API. Slack follows the same roles:
+a sender without the `platform` role gets a private reply and no answer from Super Agent.
+
 Add any other credentials your agents need directly in Render. Production has its
 own database, so add their documents there too. See [example.env](example.env) for
 settings and [scaling](docs/scaling.md) before adding API replicas.
