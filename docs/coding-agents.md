@@ -294,6 +294,10 @@ The template forwards the token to coding sandboxes and configures Git to authen
 through `gh`. The same token supports private checkout; set `GITHUB_READ_TOKEN` only
 if you want a separate checkout credential. No interactive GitHub login is needed.
 
+Super Agent reads GitHub with `GITHUB_READ_TOKEN`, or with this token when that is not
+set. On a private repository, reading CI results may need a classic token with `repo` or
+a GitHub App; Super Agent says so when it could not read the checks.
+
 Commits default to `AgentOS <agentos@localhost>`. To use your own identity, set
 `GIT_AUTHOR_NAME`, `GIT_AUTHOR_EMAIL`, `GIT_COMMITTER_NAME`, and `GIT_COMMITTER_EMAIL`.
 These settings are also forwarded to sandboxes. For different repository credentials,
