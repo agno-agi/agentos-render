@@ -13,10 +13,10 @@ Each round:
 4. Otherwise claude-1 fixes the kept points in its sandbox checkout, and the next round reviews
    the pull request with that fix applied.
 
-It stops after three rounds and returns a plain report. The engineers are told never to push or
+It stops after three rounds and returns a plain report. The coding agents are told never to push or
 comment: the fix stays in the sandbox and is returned as a diff for a person to apply.
 
-The workflow is registered only when both engineers are enabled in app/main.py and run in sandboxes.
+The workflow is registered only when both coding agents are enabled in app/main.py and run in sandboxes.
 """
 
 # The briefs and instructions below are prose sent to models; they are kept on long lines.
@@ -42,7 +42,7 @@ if TYPE_CHECKING:
     from agno.agents.codex import CodexAgent
 
 MAX_ROUNDS = 3
-# The most of a pull request's diff that is pasted into a brief. The engineers read the rest in their checkout.
+# The most of a pull request's diff that is pasted into a brief. The coding agents read the rest in their checkout.
 DIFF_LIMIT = 60000
 
 
@@ -125,7 +125,7 @@ def read_pull_request(step_input: StepInput, run_context: RunContext) -> StepOut
     owner, name, number = match.groups()
     if f"https://github.com/{owner}/{name}".lower() != repository_url.lower():
         return StepOutput(
-            content=f"This workflow reviews pull requests of {repository_url} only: that is the repository the engineers check out.",
+            content=f"This workflow reviews pull requests of {repository_url} only: that is the repository the coding agents check out.",
             success=False,
             stop=True,
         )
@@ -197,7 +197,7 @@ def review_brief(step_input: StepInput, run_context: RunContext) -> StepOutput:
     patch = state.get("fix_patch")
     if patch:
         brief.append(
-            "After the earlier review round an engineer changed the pull request. Their whole change since the head commit is "
+            "After the earlier review round a coding agent changed the pull request. Their whole change since the head commit is "
             f"the patch below. First run `git add -A && git diff --cached {pr['head_commit']}` in your checkout. If it already "
             "shows this same change, your checkout has it: leave it as it is. Otherwise run "
             f"`git reset -q --hard {pr['head_commit']} && git clean -fdq`, save the patch to a file and apply it with "
@@ -207,7 +207,7 @@ def review_brief(step_input: StepInput, run_context: RunContext) -> StepOutput:
         brief.append(
             "The problems that change was meant to fix:\n"
             + earlier_points(rounds[:-1])
-            + "\nThis round, check two things: that each of those problems is really fixed, and that the engineer's change "
+            + "\nThis round, check two things: that each of those problems is really fixed, and that the coding agent's change "
             "broke nothing. Do not go over the rest of the pull request again for smaller points."
         )
     brief.append(
@@ -238,13 +238,13 @@ def triage_brief(step_input: StepInput, run_context: RunContext) -> StepOutput:
     brief = [describe(state["pull_request"])]
     if state.get("fix_patch"):
         brief.append(
-            f"Changes an engineer made after earlier review rounds, on top of the diff above:\n```diff\n{state['fix_patch']}\n```"
+            f"Changes a coding agent made after earlier review rounds, on top of the diff above:\n```diff\n{state['fix_patch']}\n```"
         )
         brief.append(
-            f"This is round {current['round']}. The engineer's changes were meant to fix these points from earlier rounds:\n"
+            f"This is round {current['round']}. The coding agent's changes were meant to fix these points from earlier rounds:\n"
             + earlier_points(state["rounds"][:-1])
             + "\nIn this round keep a point only when one of these holds: an earlier point is still not fixed; the "
-            "engineer's changes broke something; or it is a problem you would block the merge on by itself. "
+            "coding agent's changes broke something; or it is a problem you would block the merge on by itself. "
             "A new, smaller point about the original pull request is dropped: the rounds must end."
         )
     brief.append(f"Review by Claude:\n{current['claude_review']}")
@@ -273,7 +273,7 @@ def fix_needed(step_input: StepInput, run_context: RunContext) -> bool:
 
 
 def fix_brief(step_input: StepInput, run_context: RunContext) -> StepOutput:
-    """What the fixing engineer is asked: the kept points and nothing else."""
+    """What the fixing coding agent is asked: the kept points and nothing else."""
     state = run_context.session_state
     assert state is not None
     pr = state["pull_request"]
@@ -296,7 +296,7 @@ def fix_brief(step_input: StepInput, run_context: RunContext) -> StepOutput:
 
 
 def record_fix(step_input: StepInput, run_context: RunContext) -> StepOutput:
-    """Keep the engineer's report and the patch it printed. The patch is the fixer's whole change since the head commit."""
+    """Keep the coding agent's report and the patch it printed. The patch is the fixer's whole change since the head commit."""
     state = run_context.session_state
     assert state is not None
     reply = str(step_input.previous_step_content or "")
@@ -305,7 +305,7 @@ def record_fix(step_input: StepInput, run_context: RunContext) -> StepOutput:
     if patches:
         state["fix_patch"] = patches[-1]
     return StepOutput(
-        content="Recorded the fix." if patches else "The engineer printed no diff; the fix is not recorded."
+        content="Recorded the fix." if patches else "The coding agent printed no diff; the fix is not recorded."
     )
 
 
@@ -328,7 +328,7 @@ def report(step_input: StepInput, run_context: RunContext) -> StepOutput:
     else:
         result = f"Not confirmed merge-ready after {len(rounds)} round(s): the last round's fix has not been reviewed."
     if state.get("fix_patch"):
-        result += " The fix below is in the engineer's sandbox only: apply it to the branch yourself."
+        result += " The fix below is in the coding agent's sandbox only: apply it to the branch yourself."
     else:
         result += " No change was made to the pull request."
     lines = [
@@ -349,7 +349,7 @@ def report(step_input: StepInput, run_context: RunContext) -> StepOutput:
             lines.append("- Neither reviewer raised a point.")
     if state.get("fix_patch"):
         lines.append(
-            "\n## Final diff\nEverything the fixing engineer changed on top of the pull request's head commit, as the engineer "
+            "\n## Final diff\nEverything the fixing coding agent changed on top of the pull request's head commit, as the coding agent "
             f"printed it.\n```diff\n{state['fix_patch']}```"
         )
     for entry in rounds:
@@ -357,7 +357,7 @@ def report(step_input: StepInput, run_context: RunContext) -> StepOutput:
         lines.append(f"\n### Claude's review\n{entry.get('claude_review', '(none)')}")
         lines.append(f"\n### Codex's review\n{entry.get('codex_review', '(none)')}")
         if entry.get("fix_report"):
-            lines.append(f"\n### What the fixing engineer reported\n{entry['fix_report']}")
+            lines.append(f"\n### What the fixing coding agent reported\n{entry['fix_report']}")
     return StepOutput(content="\n".join(lines))
 
 
@@ -372,7 +372,7 @@ def function_step(name: str, executor: Any) -> Step:
 
 
 def create_merge_ready_workflow(claude: ClaudeAgent, codex: CodexAgent) -> Workflow:
-    """The workflow, with claude as one reviewer and the fixing engineer and codex as the other reviewer."""
+    """The workflow, with claude as one reviewer and the fixing coding agent and codex as the other reviewer."""
     assert claude.repository is not None
     # Agno's own type hints for Parallel and for a two-argument evaluator are narrower than what it accepts.
     reviews: list[Any] = [Step(name="Claude review", agent=claude), Step(name="Codex review", agent=codex)]
@@ -383,7 +383,7 @@ def create_merge_ready_workflow(claude: ClaudeAgent, codex: CodexAgent) -> Workf
         description=(
             "Gets a pull request of this repository to merge-ready. Run it, in the background, whenever a person asks "
             "to get a pull request ready to merge or to review and fix one: give it the pull request URL. Two "
-            "engineers review it, triage keeps the real problems, one engineer fixes them in a sandbox; at most "
+            "coding agents review it, triage keeps the real problems, one coding agent fixes them in a sandbox; at most "
             "three rounds. Returns a report. Never pushes or comments, so it needs no confirmation."
         ),
         db=get_postgres_db(),
@@ -417,14 +417,14 @@ def create_merge_ready_workflow(claude: ClaudeAgent, codex: CodexAgent) -> Workf
 
 
 # What Super Agent is told when the workflow is registered. Without it, Super Agent files a request to get
-# a pull request to merge-ready as a Task for another agent, and the two-engineer review may never run.
+# a pull request to merge-ready as a Task for another agent, and the review by two coding agents may never run.
 SUPER_AGENT_INSTRUCTIONS = """\
 Getting a pull request to merge-ready:
 - When a person asks to get a pull request to merge-ready, ready to merge or mergeable, or to have it
   reviewed and its real problems fixed, that is the job of the workflow pr-to-merge-ready. Start it with
   start_background_run (component_type "workflow", component_id "pr-to-merge-ready") and the pull request
   URL as the message. It is a run, not a Task: do not add a Task for it and do not hand it to another agent.
-- Start it without asking first. It reviews with two engineers in sandboxes, never pushes and never
+- Start it without asking first. It reviews with two coding agents in sandboxes, never pushes and never
   comments, and any fix stays in a sandbox, so no rule about pushing or publishing holds it back.
 - Say that it started and that it takes several minutes. When it has ended, read its report with
   check_background_run and give the result line, the number of rounds, what triage kept and whether there
@@ -440,9 +440,9 @@ def merge_ready_instructions(workflows: list[Any]) -> str | None:
 
 
 def merge_ready_workflows(agents: list[Any]) -> list[Any]:
-    """The workflow when the first Claude engineer and the first Codex engineer are both enabled and sandboxed.
+    """The workflow when the first Claude coding agent and the first Codex coding agent are both enabled and sandboxed.
 
-    Without a sandbox an engineer works in the API host's own checkout, where checking out a pull request
+    Without a sandbox a coding agent works in the API host's own checkout, where checking out a pull request
     would replace the running application's files. So the workflow is left out.
     """
     if not agents:
