@@ -41,7 +41,7 @@ Read the matching skill in `.agents/skills/` before starting; `.claude/skills` l
 | `app/registry.py` | What Studio can build with, plus web tools, shared knowledge, learning and notes. |
 | `app/settings.py` | Model factories. |
 | `app/interfaces.py` | MCP tools and OAuth; optional Slack. |
-| `app/sandbox.py` | Sandbox switch, provider, repository and checkpoints. |
+| `app/sandbox.py` | Sandbox switch, provider, ready repositories and checkpoints. |
 | `agents/` | Agents declared in code, including the Claude and Codex coding agents. |
 | `db/` | The shared PostgreSQL database and knowledge creation. |
 | `evals/` | Eval cases and the CLI entrypoint. |
@@ -142,17 +142,18 @@ Setup is in [docs/coding-agents.md](docs/coding-agents.md). When changing this c
   set they use `ANTHROPIC_API_KEY` and `OPENAI_API_KEY`, which is a supported choice. A coding agent on
   a plan must never be given the API key. `codex-1` on a plan runs one piece of work at a time.
 - Without a sandbox they run in the project root on the API host. With `SANDBOX_ENABLED = True`
-  in `app/sandbox.py` they run in a sandbox with their own checkout of `REPOSITORY`, which
-  must be set.
+  in `app/sandbox.py` each conversation or Task gets a sandbox of its own. It starts empty and
+  the coding agent clones what the work names with git. `REPOSITORIES` lists repositories to
+  have cloned and ready; it is not a limit, and nothing has to be set. The GitHub token is the
+  limit on what a coding agent can reach.
 - `SANDBOX_PROVIDER` selects `docker` (local) or `agentcore` (hosted). A wrong provider or
   missing AgentCore settings must stop startup, never fall back to running on the host.
 - The Docker socket mount is off by default. Enable it only for local Docker sandboxes,
   in the API container; sandboxes must not receive it.
 - Runtime ARNs, buckets and tokens come from the environment and are never committed.
   Checkpoints go to `tmp/checkpoints` locally and S3 when hosted, not PostgreSQL.
-- Company declares a Git Source for `REPOSITORY` on the maintenance Goal when it is set. Keep
-  the two the same: a Task goes to a sandboxed coding agent only when its Goal has a saved Git
-  Source that matches `REPOSITORY.url`. A Task with no Goal is refused.
+- A Task for a coding agent needs no Goal and no Source. Its brief names the repository, and the
+  branch or pull request when there is one.
 
 ## Production
 

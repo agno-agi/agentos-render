@@ -4,9 +4,8 @@ Your platform includes two coding agents: **`claude-1`** (Claude Code) and **`co
 Ask Super Agent to give one a piece of work, or talk to one directly. They explore code,
 build features, run checks, and open pull requests once you configure GitHub access.
 
-Start with this platform's repository, use another project, or add a coding-agent
-pair for each repository. First enable an agent, then choose a sandbox for isolation
-and checkpoint recovery.
+A coding agent works on any repository you name in your request. There is no repository
+to set up. First enable an agent, then choose a sandbox for isolation and checkpoint recovery.
 
 ## Enable a coding agent
 
@@ -40,21 +39,19 @@ To disable an agent, comment out its import and factory call and redeploy.
 Without a sandbox, coding agents run directly on the API host with access to its
 files, commands, and environment. Use that mode with trusted users.
 
-A sandbox gives each coding session its own environment and repository checkout.
+A sandbox gives each conversation and each Task its own environment.
 Checkpoints save its files and native coding session for recovery.
 Choose **Docker for local development** or **AgentCore for a hosted platform**.
 
-In [app/sandbox.py](../app/sandbox.py), enable sandboxes and set the repository and
-branch. Use your copy of this platform or another project:
+In [app/sandbox.py](../app/sandbox.py), enable sandboxes:
 
 ```python
 SANDBOX_ENABLED = True
-REPOSITORY = Repository("https://github.com/YOUR-ORG/YOUR-REPO", branch="main")
 ```
 
-Both included coding agents use this repository. Start a new conversation after
-changing it. For private repositories, configure [GitHub access](#publish-changes-to-github).
-The repository setting only applies when sandboxes are enabled.
+A new sandbox starts empty. The coding agent clones the repository, branch or pull request
+the work names, with ordinary git. For private repositories and for pushing, configure
+[GitHub access](#publish-changes-to-github).
 
 Complete the backend setup below before deploying this change. Compose selects
 `SANDBOX_PROVIDER=docker`; the Render Blueprint selects `agentcore`.
@@ -193,7 +190,7 @@ Keep production JWT authorization, database settings, and your agents' model key
 plan credentials. Agno gives each coding agent's sandbox that coding agent's sign-in. For IAM user keys, remove stale
 `AWS_PROFILE` or `AWS_SESSION_TOKEN` settings from the hosted API.
 
-Confirm sandboxes and the repository are configured in `app/sandbox.py`, and the
+Confirm sandboxes are enabled in `app/sandbox.py`, and the
 coding agents are enabled in `app/main.py`. Push any code changes to your deployment
 branch, then save the environment settings and redeploy. On Render, choose
 **Save, rebuild, and deploy**. No Docker daemon or persistent API disk is needed there.
@@ -203,10 +200,10 @@ branch, then save the environment settings and redeploy. On Render, choose
 Once the API is healthy, select your deployed platform in AgentOS and start a new
 conversation with an enabled coding agent:
 
-> Show the current repository and branch. Create sandbox-check.txt containing
-> "AgentCore is working", then read it back. Do not commit or push anything.
+> Create sandbox-check.txt containing "AgentCore is working", then read it back.
+> Do not commit or push anything.
 
-Confirm the run completes, uses the expected repository, and reads back the file.
+Confirm the run completes and reads back the file.
 Repeat for each enabled agent. If it fails, inspect the run error and API logs;
 runtime startup errors are in CloudWatch. A healthy API alone does not prove execution.
 
@@ -279,7 +276,8 @@ Git and the GitHub CLI are included in both the API and sandbox images. Create a
 1. Give it a name such as **AgentOS** and choose an expiration date.
 2. Set **Resource owner** to the user or organization that owns the repository.
 3. Under **Repository access**, choose **Only select repositories** and select the
-   repositories your coding agents should work on.
+   repositories your coding agents should work on. A coding agent reaches every repository
+   the token reaches, so this choice is the limit on what it can work on.
 4. Under **Repository permissions**, set **Contents** and **Pull requests** to
    **Read and write**. Leave other permissions at their defaults.
 5. Generate the token. If the organization requires approval, have an owner approve
@@ -291,8 +289,8 @@ The token acts as your GitHub user and cannot grant access you don't already hav
 If the agent must edit `.github/workflows`, also grant **Workflows: Read and write**.
 
 The template forwards the token to coding sandboxes and configures Git to authenticate
-through `gh`. The same token supports private checkout; set `GITHUB_READ_TOKEN` only
-if you want a separate checkout credential. No interactive GitHub login is needed.
+through `gh`. The same token clones private repositories. No interactive GitHub login
+is needed.
 
 Super Agent reads GitHub with `GITHUB_READ_TOKEN`, or with this token when that is not
 set. On a private repository, reading CI results may need a classic token with `repo` or
@@ -309,93 +307,31 @@ for AgentCore once. Later token changes do not require rebuilding the image.
 
 Try:
 
-> Make a small improvement on a new branch, run the relevant checks, and open a pull
-> request. Do not merge it.
+> In YOUR-ORG/YOUR-REPO, make a small improvement on a new branch, run the relevant
+> checks, and open a pull request. Do not merge it.
 
 Review the PR before scheduling improvement work. In direct mode, the deployed API
 image has no `.git` directory; ask the agent to clone the repository into a separate
-writable directory first. Sandbox sessions already have their repository checkout.
+writable directory first. In a sandbox the coding agent clones what it needs.
 
-## Add agents for more repositories
+## Work on any repository
 
-You can run several Claude and Codex agents on the same platform: a pair for the
-platform, another for your website, and another for your backend. Give each agent a
-unique ID and its own repository configuration.
+Name the repository in your request, and the branch or pull request when there is one:
 
-The included factories make the coding agents for `REPOSITORY` in `app/sandbox.py`: `claude-1`
-and `codex-1`, then `claude-2` and `codex-2` when you pass a number. For another repository,
-add agents with IDs of their own. Configure a sandbox first.
+> In YOUR-ORG/website, fix the broken link on the pricing page and open a draft pull request.
 
-<details>
-<summary>Example: one Claude/Codex pair per repository</summary>
+The coding agent clones it in its sandbox and works there. Each conversation and each Task
+has its own sandbox; share work through Git commits and pull requests.
 
-Create `agents/repositories.py`:
+To have repositories cloned and ready in every new sandbox, list them in
+[app/sandbox.py](../app/sandbox.py):
 
 ```python
-from agno.agents.claude import ClaudeAgent
-from agno.agents.codex import CodexAgent
-from agno.sandbox import Repository
-
-from app.sandbox import sandbox_provider
-from db import get_postgres_db
-
-sandbox = sandbox_provider()
-if sandbox is None:
-    raise ValueError("Configure a sandbox in app/sandbox.py first.")
-db = get_postgres_db()
-
-
-def create_repository_agents(slug: str, url: str, branch: str = "main"):
-    repository = Repository(url, branch=branch)
-    return [
-        ClaudeAgent(
-            id=f"{slug}-claude",
-            name=f"{slug.title()} Claude",
-            model="claude-opus-5-5",
-            db=db,
-            sandbox=sandbox,
-            repository=repository,
-            system_prompt={"type": "preset", "preset": "claude_code"},
-            permission_mode="auto",
-        ),
-        CodexAgent(
-            id=f"{slug}-codex",
-            name=f"{slug.title()} Codex",
-            model="gpt-6.1-sol",
-            db=db,
-            sandbox=sandbox,
-            repository=repository,
-            sandbox_mode="full-access",
-            approval_mode="auto_review",
-        ),
-    ]
+REPOSITORIES = [Repository("https://github.com/YOUR-ORG/YOUR-REPO", branch="main")]
 ```
 
-In `app/main.py`, import `create_repository_agents` from `agents.repositories` and
-add these entries to the existing `AgentOS` agent list, preserving your other agents:
-
-```python
-agents=[
-    # Keep your existing agents here.
-    *create_repository_agents("platform", "https://github.com/YOUR-ORG/agent-platform"),
-    *create_repository_agents("website", "https://github.com/YOUR-ORG/website"),
-],
-```
-
-This adds **Platform Claude**, **Platform Codex**, **Website Claude**, and **Website Codex**.
-Remove either constructor if you only want one coding agent per repository. As written they
-run on API keys; pass `oauth_token` or `auth_json` as `agents/coding_agents.py` does to put one
-on a plan, and give each its own sign-in. Add their suggested prompts to [app/config.yaml](../app/config.yaml), then format and redeploy.
-
-</details>
-
-A Company Task reaches one of these agents only when the Task's Goal has a git Source
-with exactly that repository's URL. Add the Source to a Goal in `app/company.py` or on
-the Company page. A Task with no Goal is refused.
-
-Each conversation has its own checkout and sandbox state. Share work through Git
-commits and PRs. Scope GitHub credentials to the intended repositories; different
-agent IDs do not restrict a shared token's access.
+The list saves the coding agent a step. It does not limit what the coding agent may clone:
+the GitHub token does, so scope the token to the repositories you mean.
 
 ## Scaling
 
