@@ -156,7 +156,7 @@ expiry, and put it in `CODEX_1_ACCESS_TOKEN`. The engineer passes it to Codex as
 `CODEX_ACCESS_TOKEN`. Codex does not replace this token as it works, so nothing is stored
 and `codex-1` is not limited to one piece of work at a time. When it expires, create a
 new one and replace the setting. Set `CODEX_1_AUTH_JSON` or `CODEX_1_ACCESS_TOKEN`, not
-both: with both set the engineer is refused at startup. This path has not been run
+both: with both set AgentOS does not start. This path has not been run
 against a real Enterprise workspace.
 
 Treat these values like passwords. Never commit them or paste them into a chat.
