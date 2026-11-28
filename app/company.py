@@ -7,7 +7,9 @@ from pathlib import Path
 
 from agno.company import Goal, Routine, Source
 
-from app.sandbox import REPOSITORY
+from app.sandbox import platform_repository
+
+REPOSITORY = platform_repository()
 
 # Recommended: enable a coding agent in app/main.py, then add a line to these instructions
 # naming it as the executor for code changes, for example: "Use codex-1 for code changes."

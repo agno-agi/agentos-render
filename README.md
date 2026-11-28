@@ -227,8 +227,8 @@ git push -u origin HEAD
 ```
 
 Your work now goes to your repository; `upstream` keeps the template available for
-updates. If you use sandboxes, also set your repository URL and branch in the
-[sandbox configuration](docs/coding-agents.md#sandboxes-and-checkpoints).
+updates. A sandboxed coding agent then starts with your repository cloned: the platform
+works out which repository it is, so there is nothing to set.
 
 Coding agents push with `GH_TOKEN`. Every coding agent run uses this one token, so a push carries
 the token's rights, not the rights of the person who asked. Use a

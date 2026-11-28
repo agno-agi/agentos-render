@@ -406,7 +406,7 @@ def show_connection(values: dict[str, str], region: str) -> None:
         )
         return
     console.print("\n[bold]Configure app/sandbox.py[/bold]")
-    console.print("Set SANDBOX_ENABLED = True and REPOSITORY to your GitHub URL and branch.")
+    console.print("Set SANDBOX_ENABLED = True in app/sandbox.py.")
     console.print("\n[bold]Set these in your API host's environment settings[/bold]")
     environment = {
         "SANDBOX_PROVIDER": "agentcore",
