@@ -70,8 +70,15 @@ Dependencies are declared in `pyproject.toml`. After changing them, run
 
 A passing `validate.sh` does not show that an upgrade works. AgentOS has to start on the new version
 against a database the old version made, and that database may need a migration. In a sandbox the
-image holds the Agno this branch pins and PostgreSQL with pgvector; nothing is running. Do these
-steps in this order and report each command with what it answered.
+image holds the Agno this branch pins and PostgreSQL with pgvector; nothing is running.
+
+First work out whether the target is newer than the Agno pinned in `pyproject.toml`. When the pin is
+a commit, the target must contain it: `git merge-base --is-ancestor <pinned> <target>` in a clone of
+Agno succeeds. The head of Agno's `main` can be older than the pin. If the target is not newer, stop,
+change nothing and say there is nothing to upgrade to. Never remove a setting from this repository to
+make an older version start.
+
+Then do these steps in this order and report each command with what it answered.
 
 1. **Start a database**, outside the checkout. The defaults in `db/url.py` reach it with no settings.
    ```sh
