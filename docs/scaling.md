@@ -3,10 +3,10 @@
 ## Initial deployment
 
 Start with one always-running API instance, one Uvicorn worker and PostgreSQL.
-Redis is not required or included in the starter. MCP uses the framework defaults,
+Redis is not required or included in the template. MCP uses the framework defaults,
 and Agno generates its internal scheduler credential automatically. The API needs
-no attached disk. Local engineering state may be lost when its container is replaced;
-see [sandbox setup](harnesses.md) for optional isolation and checkpoint recovery.
+no attached disk. A coding agent's local state may be lost when the API container is replaced;
+see [sandbox setup](coding-agents.md) for optional isolation and checkpoint recovery.
 
 ## Optional multi-replica architecture
 
@@ -21,7 +21,7 @@ see [sandbox setup](harnesses.md) for optional isolation and checkpoint recovery
 S3, AgentCore and Redis are valid additions as the platform grows. Before enabling
 multiple API instances:
 
-1. If you use coding agents, configure [AgentCore and S3](harnesses.md#aws-agentcore-sandbox)
+1. If you use coding agents, configure [AgentCore and S3](coding-agents.md#aws-agentcore-sandbox)
    with the same repository and checkpoint bucket/prefix for the platform's replicas.
    Platforms without coding agents do not need these sandbox resources.
 2. Install the Redis client and configure Agno's existing `QueueConfig.redis`
@@ -50,4 +50,4 @@ controls, MCP clients and scheduled work. Replace an API instance and sandbox,
 then verify the expected queue and checkpoint recovery. Check generated-file and
 upload delivery separately: S3 checkpoints are not general artifact hosting.
 
-The starter does not provision or enable this optional architecture automatically.
+The template does not provision or enable this optional architecture automatically.

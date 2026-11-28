@@ -1,7 +1,7 @@
 [project]
 name = "AgentOS"
 version = "1.0.0"
-description = "AgentOS: a self-managing agent platform"
+description = "AgentOS: an agent platform for your team, on your own cloud"
 requires-python = ">=3.14,<4"
 readme = "README.md"
 license-files = ["LICENSE"]
@@ -21,7 +21,7 @@ requires = ["setuptools"]
 build-backend = "setuptools.build_meta"
 
 [tool.setuptools.packages.find]
-include = ["agents*", "app*", "db*", "evals*", "teams*", "workflows*"]
+include = ["agents*", "app*", "db*", "evals*", "workflows*"]
 namespaces = false
 
 [tool.ruff]

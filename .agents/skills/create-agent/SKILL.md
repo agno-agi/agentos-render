@@ -5,11 +5,11 @@ description: Create and register a code-defined agent in this AgentOS from a con
 
 # Create a New Agent
 
-> _Coding-agent workflow: run as `/create-agent` or by describing the task._
+> _For the coding agent on your computer: run as `/create-agent` or describe the task._
 
 Add one agent to this AgentOS as a source file in `agents/`, managed by git, registered with
-the platform and proven with a real run. Super Agent can also build agents at runtime; those
-live in the database, not the repo. Use this skill when the agent belongs in code.
+the platform and proven with a real run. Super Agent can also build agents when asked; those
+live in the database, not in this repository. Use this skill when the agent belongs in code.
 
 Read `AGENTS.md` first. Build from what the user asked for and state your choices (name, ID,
 tools) as you go. Ask only when the job is unclear or a tool needs a key that `.env` lacks.

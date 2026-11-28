@@ -1,4 +1,4 @@
-"""Application smoke checks. Run with python -m evals."""
+"""Smoke checks for this platform. Run with python -m evals."""
 
 from agno.eval import Case
 
@@ -6,13 +6,13 @@ from app.main import agent_os
 
 CASES = (
     Case(
-        name="super_agent_explains_application",
+        name="super_agent_explains_platform",
         team=agent_os.manager,
-        input="Read README.md. Explain how to start this application, talk to Super Agent and add an agent. "
+        input="Read README.md. Explain how to start this platform, talk to Super Agent and add an agent. "
         "Do not create or change anything.",
         criteria="Give actionable startup instructions grounded in README.md, including .env and OPENAI_API_KEY "
         "configuration, the startup command, a documented way to chat with Super Agent, and how to add an agent. "
-        "Do not claim to have started the application or created an agent.",
+        "Do not claim to have started the platform or created an agent.",
         expected_tool_calls=("read_file",),
         tags=("smoke",),
     ),

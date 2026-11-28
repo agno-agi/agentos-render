@@ -5,7 +5,7 @@ description: Change an existing agent in this AgentOS — add a tool or MCP serv
 
 # Extend an Agent
 
-> _Coding-agent workflow: run as `/extend-agent` or by describing the task._
+> _For the coding agent on your computer: run as `/extend-agent` or describe the task._
 
 Make the change the user asked for and prove it with a run that exercises it. Read
 [`AGENTS.md`](../../../AGENTS.md) first. Ask only for details that change the outcome.

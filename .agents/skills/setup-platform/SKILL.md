@@ -5,9 +5,10 @@ description: Set up this AgentOS from a fresh clone — confirm Docker, configur
 
 # Set Up the Platform
 
-> _Coding-agent workflow: run as `/setup-platform` or by describing the task._
+> _For the coding agent on your computer: run as `/setup-platform` or describe the task._
 
-Take the user from a fresh clone to a running platform with their first agent on it. Do
+Take the user from a fresh clone to a running platform, a first conversation with Super
+Agent and their first agent. Do
 everything you can yourself and stop only for what needs a person: a secret, an install or a
 sign-in. Never print secret values. Read [`AGENTS.md`](../../../AGENTS.md) first.
 
@@ -45,8 +46,8 @@ Ask "What would you like your first agent to do?" unless they already said. Then
 
 ## 4. Make it theirs
 
-`origin` still points at the public template. Offer to move the work to their own private
-repository:
+This repository is their platform's configuration, and `origin` still points at the public
+template. Offer to move it to their own private repository:
 
 ```sh
 git remote rename origin upstream    # the template stays connected for updates
@@ -64,5 +65,5 @@ Say what is running and what you verified. Then point to what comes next:
 - [`/extend-agent`](../extend-agent/SKILL.md) to change an agent.
 - [`/improve`](../improve/SKILL.md) to harden one.
 - [`/deploy-platform`](../deploy-platform/SKILL.md) to put the platform in production.
-- Claude and Codex coding agents are off by default; [docs/harnesses.md](../../../docs/harnesses.md)
+- Claude and Codex coding agents are off by default; [docs/coding-agents.md](../../../docs/coding-agents.md)
   turns them on.
