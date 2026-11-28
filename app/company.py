@@ -11,6 +11,8 @@ from app.sandbox import REPOSITORY
 
 # Recommended: enable an engineer in app/main.py, then add a line to these instructions
 # naming it as the executor for code changes, for example: "Use codex-1 for code changes."
+# The instructions are saved when the Routine is first created. After that, edit the Routine
+# in the Company page.
 MAINTENANCE = """\
 Keep this AgentOS current, secure and working. Propose only demonstrated problems or
 released Agno changes affecting this repository. No new features, tables or refactors.
