@@ -7,8 +7,6 @@ from pathlib import Path
 
 from agno.company import Goal, Routine, Source
 
-from app.sandbox import REPOSITORY
-
 # Recommended: enable a coding agent in app/main.py, then add a line to these instructions
 # naming it as the executor for code changes, for example: "Use codex-1 for code changes."
 # The instructions are saved when the Routine is first created. After that, edit the Routine
@@ -47,7 +45,6 @@ goals = [
         sources=[
             Source(type="website", reference="https://github.com/agno-agi/agno/releases"),
             Source(type="git", reference=str(Path(__file__).resolve().parents[1])),
-            *([Source(type="git", reference=REPOSITORY.url)] if REPOSITORY is not None else []),
         ],
         routines=[
             # This routine runs on Agno's default routine executor: `miniagent`.

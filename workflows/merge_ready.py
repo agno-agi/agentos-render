@@ -2,7 +2,7 @@
 PR to merge-ready
 =================
 
-Takes one pull request of this platform's repository through review rounds until nothing real
+Takes one pull request through review rounds until nothing real
 is left to fix. Ask Super Agent: "Get this PR to merge-ready: <pull request URL>".
 
 Each round:
@@ -10,7 +10,7 @@ Each round:
    without seeing the other's review.
 2. A triage agent keeps only the points that are real problems a user would hit. Nitpicks are dropped.
 3. If nothing is kept, the pull request is merge-ready and the workflow stops.
-4. Otherwise claude-1 fixes the kept points in its sandbox checkout, and the next round reviews
+4. Otherwise claude-1 fixes the kept points in its sandbox, and the next round reviews
    the pull request with that fix applied.
 
 It stops after three rounds and returns a plain report. The coding agents are told never to push or
@@ -114,7 +114,6 @@ def read_pull_request(step_input: StepInput, run_context: RunContext) -> StepOut
     """Read the pull request once, on the API host, and keep it for every later step. Read only."""
     state = run_context.session_state
     assert state is not None
-    repository_url = state["repository_url"]
     match = PULL_REQUEST_URL.search(step_input.get_input_as_string() or "")
     if match is None:
         return StepOutput(
@@ -123,12 +122,6 @@ def read_pull_request(step_input: StepInput, run_context: RunContext) -> StepOut
             stop=True,
         )
     owner, name, number = match.groups()
-    if f"https://github.com/{owner}/{name}".lower() != repository_url.lower():
-        return StepOutput(
-            content=f"This workflow reviews pull requests of {repository_url} only: that is the repository the coding agents check out.",
-            success=False,
-            stop=True,
-        )
     path = f"/repos/{owner}/{name}/pulls/{number}"
     try:
         details = json.loads(github(path, "application/vnd.github+json"))
@@ -145,6 +138,7 @@ def read_pull_request(step_input: StepInput, run_context: RunContext) -> StepOut
         )
     state["pull_request"] = {
         "url": match.group(0),
+        "repository": f"https://github.com/{owner}/{name}",
         "number": int(number),
         "title": details["title"],
         "description": (details.get("body") or "")[:4000],
@@ -166,8 +160,8 @@ def describe(pr: dict[str, Any]) -> str:
 
 def checkout_steps(pr: dict[str, Any]) -> str:
     return (
-        "Your checkout is in the current directory. Put the pull request's code in it first, unless it is already there "
-        "from an earlier turn:\n"
+        f"Work in a clone of {pr['repository']}. If the current directory is not one, clone it under /workspace and work "
+        "there. Put the pull request's code in it first, unless it is already there from an earlier turn:\n"
         f"  git fetch --depth=200 origin {pr['base']} pull/{pr['number']}/head\n"
         f"  git checkout --detach {pr['head_commit']}"
     )
@@ -373,7 +367,6 @@ def function_step(name: str, executor: Any) -> Step:
 
 def create_merge_ready_workflow(claude: ClaudeAgent, codex: CodexAgent) -> Workflow:
     """The workflow, with claude as one reviewer and the fixing coding agent and codex as the other reviewer."""
-    assert claude.repository is not None
     # Agno's own type hints for Parallel and for a two-argument evaluator are narrower than what it accepts.
     reviews: list[Any] = [Step(name="Claude review", agent=claude), Step(name="Codex review", agent=codex)]
     evaluator: Any = fix_needed
@@ -381,13 +374,13 @@ def create_merge_ready_workflow(claude: ClaudeAgent, codex: CodexAgent) -> Workf
         id="pr-to-merge-ready",
         name="PR to merge-ready",
         description=(
-            "Gets a pull request of this repository to merge-ready. Run it, in the background, whenever a person asks "
+            "Gets a pull request to merge-ready. Run it, in the background, whenever a person asks "
             "to get a pull request ready to merge or to review and fix one: give it the pull request URL. Two "
             "coding agents review it, triage keeps the real problems, one coding agent fixes them in a sandbox; at most "
             "three rounds. Returns a report. Never pushes or comments, so it needs no confirmation."
         ),
         db=get_postgres_db(),
-        session_state={"repository_url": claude.repository.url},
+        session_state={"rounds": []},
         steps=[
             function_step("Read pull request", read_pull_request),
             Loop(
@@ -454,6 +447,6 @@ def merge_ready_workflows(agents: list[Any]) -> list[Any]:
     codex = next((agent for agent in agents if isinstance(agent, CodexAgent)), None)
     if claude is None or codex is None:
         return []
-    if any(agent.sandbox is None or agent.repository is None for agent in (claude, codex)):
+    if claude.sandbox is None or codex.sandbox is None:
         return []
     return [create_merge_ready_workflow(claude, codex)]
