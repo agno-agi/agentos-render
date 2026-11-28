@@ -64,6 +64,50 @@ In a sandbox, skip the `venv_setup.sh` line: the image already has every depende
 Dependencies are declared in `pyproject.toml`. After changing them, run
 `./scripts/generate_requirements.sh` and rebuild both Dockerfile targets. Do not add `uv.lock`.
 
+## Upgrading Agno
+
+A passing `validate.sh` does not show that an upgrade works. AgentOS has to start on the new version
+against a database the old version made, and that database may need a migration. In a sandbox the
+image holds the Agno this branch pins and PostgreSQL with pgvector; nothing is running. Do these
+steps in this order and report each command with what it answered.
+
+1. **Start a database**, outside the checkout. The defaults in `db/url.py` reach it with no settings.
+   ```sh
+   initdb -D /workspace/pg -U ai --auth=trust
+   pg_ctl -D /workspace/pg -o "-k /tmp" -l /workspace/pg.log -w start && createdb -h localhost -U ai ai
+   ```
+2. **Let the current version create its tables, before you change anything.** Run
+   `RUNTIME_ENV=dev uvicorn app.main:app --port 8000`, wait for `GET /health`, then stop it. This is
+   the database a deployment has when the new version first starts. A new version started on an
+   empty database creates its own tables, and no migration is tested.
+3. **Change the pin** in `pyproject.toml`, then
+   `mkdir -p /workspace/tmp && TMPDIR=/workspace/tmp ./scripts/generate_requirements.sh agno`.
+4. **Install only what changed**, beside the image's packages. The image is read-only and a second
+   full environment does not fit in memory.
+   ```sh
+   git diff -U0 requirements.txt | sed -n 's/^+\([A-Za-z]\)/\1/p' > /workspace/tmp/changed.txt
+   TMPDIR=/workspace/tmp uv pip install --no-cache --no-deps --target /workspace/upgrade -r /workspace/tmp/changed.txt
+   ```
+   Start every later command with `PYTHONPATH=/workspace/upgrade`; without it Python uses the old version.
+5. **Run `PYTHONPATH=/workspace/upgrade ./scripts/validate.sh`** and fix what the new version breaks
+   in this repository. mypy takes about 1 GB, so run it while the app is stopped.
+6. **Start the app on the new version** against the same database, as in step 2 with the
+   `PYTHONPATH`. Check `GET /health` and `GET /company/goals`. If the answer says to apply pending
+   migrations, `POST /databases/all/migrate` and ask again: it must now answer 200 with the Goal the
+   old version saved, with no restart. Run `./scripts/mcp_check.sh`. If `OPENAI_API_KEY` is set,
+   send Super Agent one message:
+   `curl -X POST localhost:8000/teams/superagent/runs -F message=Hello -F stream=false`.
+7. **Stop the app and the database** (`pg_ctl -D /workspace/pg stop`). Commit the pin,
+   `requirements.txt` and your fixes, nothing else.
+
+A sandbox has 2 GB of memory and its files count toward it. `/tmp` holds 128 MB and the home
+directory 256 MB, and filling either ends the session, so keep anything large under `/workspace`
+as above: set `TMPDIR=/workspace/tmp` for any other `uv`, `pytest` or `git clone`, give `uv`
+`--no-cache`, and do not build a second environment (`uv venv`, `uv run --with-requirements`).
+
+This shows the new version starts, migrates and answers on an empty copy of today's tables. It does
+not show the deploy or your real data; say so in the pull request.
+
 ## Agents and storage
 
 - Follow the agent shape in `create-agent`. Register code agents in `app/main.py` and describe
@@ -76,9 +120,10 @@ Dependencies are declared in `pyproject.toml`. After changing them, run
 
 ## Company
 
-- `app/company.py` declares the `AgentOS` Goal and its `agentos-maintenance` Routine:
-  Mondays at 09:00 UTC, disabled by default, proposing work and accepting nothing.
-  It is enabled from the Company page in the AgentOS UI, and each run spends model calls.
+- `app/company.py` declares the `AgentOS maintenance` Goal (id `this-agentos`) and its
+  `agentos-maintenance` Routine: Mondays at 09:00 UTC, disabled by default, proposing work and
+  accepting nothing. It is enabled from the Company page in the AgentOS UI, and each run spends
+  model calls.
 - Declarations seed the database once. Saved Goals, Sources and Routines keep later edits,
   so change saved records through the UI or API, not only in code.
 - Leave Routine executors unset to use Agno's default. Explicit executors must be registered
@@ -102,8 +147,9 @@ Setup is in [docs/harnesses.md](docs/harnesses.md). When changing this code:
   in the API container; sandboxes must not receive it.
 - Runtime ARNs, buckets and tokens come from the environment and are never committed.
   Checkpoints go to `tmp/checkpoints` locally and S3 when hosted, not PostgreSQL.
-- Company declares a Git Source for `REPOSITORY` when it is set. Keep the two the same;
-  sandboxed Company Tasks need a saved Git Source that matches `REPOSITORY.url`.
+- Company declares a Git Source for `REPOSITORY` on the maintenance Goal when it is set. Keep
+  the two the same: a Task goes to a sandboxed engineer only when its Goal has a saved Git
+  Source that matches `REPOSITORY.url`. A Task with no Goal is refused.
 
 ## Production
 

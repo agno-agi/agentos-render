@@ -27,6 +27,8 @@ Try:
 > Explain this project and suggest three improvements to its agents. Don't change any files yet.
 
 [agents/engineers.py](../agents/engineers.py) defines their models and harness options.
+On the API host, Codex keeps its own command sandbox (`workspace-write`). In a sandbox it runs
+with `full-access`: the sandbox is the boundary, and Codex's own cannot start inside one.
 To disable an agent, comment out its import and factory call and redeploy.
 
 ## Sandboxes and checkpoints
@@ -312,8 +314,9 @@ You can run several Claude and Codex agents on the same platform: a pair for the
 platform, another for your website, and another for your backend. Give each agent a
 unique ID and its own repository configuration.
 
-The included factories have fixed IDs, so keep one instance of each. Configure a
-sandbox before adding more agents.
+The included factories make the engineers for `REPOSITORY` in `app/sandbox.py`: `claude-1`
+and `codex-1`, then `claude-2` and `codex-2` when you pass a number. For another repository,
+add agents with IDs of their own. Configure a sandbox first.
 
 <details>
 <summary>Example: one Claude/Codex pair per repository</summary>
@@ -354,7 +357,7 @@ def create_repository_agents(slug: str, url: str, branch: str = "main"):
             db=db,
             sandbox=sandbox,
             repository=repository,
-            sandbox_mode="workspace-write",
+            sandbox_mode="full-access",
             approval_mode="auto_review",
         ),
     ]
@@ -372,8 +375,9 @@ agents=[
 ```
 
 This adds **Platform Claude**, **Platform Codex**, **Website Claude**, and **Website Codex**.
-Remove either constructor if you only want one coding agent per repository. Add their
-suggested prompts to [app/config.yaml](../app/config.yaml), then format and redeploy.
+Remove either constructor if you only want one coding agent per repository. As written they
+run on API keys; pass `oauth_token` or `auth_json` as `agents/engineers.py` does to put one
+on a plan. Add their suggested prompts to [app/config.yaml](../app/config.yaml), then format and redeploy.
 
 </details>
 
