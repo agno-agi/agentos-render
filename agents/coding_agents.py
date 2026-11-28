@@ -1,7 +1,7 @@
-"""Claude and Codex engineers
+"""Claude and Codex coding agents
 =============================
 
-Each engineer uses its own subscription and credentials.
+Each coding agent uses its own subscription and credentials.
 Start with claude-1, codex-1, add claude-2, codex-2 when needed.
 """
 
@@ -24,7 +24,7 @@ cwd = str(Path(__file__).resolve().parents[1]) if sandbox is None else None
 
 
 def credential(parameter: str, setting: str) -> dict[str, Any]:
-    """The engineer's subscription credentials.
+    """The coding agent's subscription credentials.
 
     A setting that is present but empty is passed on, so the run fails and says so
     instead of quietly using the API key.
@@ -33,7 +33,7 @@ def credential(parameter: str, setting: str) -> dict[str, Any]:
     return {} if value is None else {parameter: value}
 
 
-def create_claude_engineer(number: int = 1) -> ClaudeAgent:
+def create_claude_agent(number: int = 1) -> ClaudeAgent:
     return ClaudeAgent(
         id=f"claude-{number}",
         name=f"Claude {number}",
@@ -48,8 +48,8 @@ def create_claude_engineer(number: int = 1) -> ClaudeAgent:
     )
 
 
-def create_codex_engineer(number: int = 1) -> CodexAgent:
-    # On a ChatGPT sign-in (auth.json) this engineer can only run one at a time.
+def create_codex_agent(number: int = 1) -> CodexAgent:
+    # On a ChatGPT sign-in (auth.json) this coding agent can only run one at a time.
     # Use an access token for concurrent sessions.
     return CodexAgent(
         id=f"codex-{number}",
@@ -60,7 +60,7 @@ def create_codex_engineer(number: int = 1) -> CodexAgent:
         sandbox=sandbox,
         repository=repository,
         # Codex wraps each command in a sandbox of its own, which cannot start inside a sandbox
-        # container. A sandboxed engineer is confined by its sandbox; on the API host Codex's own
+        # container. A sandboxed coding agent is confined by its sandbox; on the API host Codex's own
         # sandbox is the only protection, so it stays.
         sandbox_mode="workspace-write" if sandbox is None else "full-access",
         approval_mode="auto_review",

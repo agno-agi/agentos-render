@@ -130,11 +130,11 @@ not show the deploy or your real data; say so in the pull request.
 
 ## Coding agents and sandboxes
 
-Setup is in [docs/harnesses.md](docs/harnesses.md). When changing this code:
+Setup is in [docs/coding-agents.md](docs/coding-agents.md). When changing this code:
 
-- The engineers `claude-1` and `codex-1` are declared in `agents/engineers.py` and stay off until
+- The coding agents `claude-1` and `codex-1` are declared in `agents/coding_agents.py` and stay off until
   their factories are enabled in `app/main.py`. Keep their IDs. Each is one worker with one
-  sign-in: `CLAUDE_1_OAUTH_TOKEN` and `CODEX_1_AUTH_JSON` (or `CODEX_1_ACCESS_TOKEN`) put them on plans, and an engineer on
+  sign-in: `CLAUDE_1_OAUTH_TOKEN` and `CODEX_1_AUTH_JSON` (or `CODEX_1_ACCESS_TOKEN`) put them on plans, and a coding agent on
   a plan must never be given the API key. `codex-1` on a plan runs one piece of work at a time.
 - Without a sandbox they run in the project root on the API host. With `SANDBOX_ENABLED = True`
   in `app/sandbox.py` they run in a sandbox with their own checkout of `REPOSITORY`, which
@@ -146,7 +146,7 @@ Setup is in [docs/harnesses.md](docs/harnesses.md). When changing this code:
 - Runtime ARNs, buckets and tokens come from the environment and are never committed.
   Checkpoints go to `tmp/checkpoints` locally and S3 when hosted, not PostgreSQL.
 - Company declares a Git Source for `REPOSITORY` on the maintenance Goal when it is set. Keep
-  the two the same: a Task goes to a sandboxed engineer only when its Goal has a saved Git
+  the two the same: a Task goes to a sandboxed coding agent only when its Goal has a saved Git
   Source that matches `REPOSITORY.url`. A Task with no Goal is refused.
 
 ## Production

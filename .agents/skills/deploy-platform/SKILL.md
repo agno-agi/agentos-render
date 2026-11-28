@@ -56,7 +56,7 @@ In the Render API service's **Environment** settings, configure:
 | `AGENTOS_URL` | Public HTTPS service URL, without a trailing slash; used by scheduling and MCP OAuth. |
 | `JWT_VERIFICATION_KEY` | Complete public PEM, with real line breaks and no surrounding quotes. |
 | `RUNTIME_ENV` | `prd`, set together with the verification key to enable production authorization. |
-| Model and integration credentials | Values required by the configured agents, such as `CLAUDE_1_OAUTH_TOKEN` or `ANTHROPIC_API_KEY` for the `claude-1` engineer. |
+| Model and integration credentials | Values required by the configured agents, such as `CLAUDE_1_OAUTH_TOKEN` or `ANTHROPIC_API_KEY` for the `claude-1` coding agent. |
 
 Have the user enter secrets directly in Render. Preserve existing working settings,
 including `JWT_JWKS_FILE` when used for verification. Choose **Save, rebuild, and deploy**,
@@ -95,5 +95,5 @@ settings in **Environment** and save and deploy. Keep infrastructure changes in
 `render.yaml`; Blueprint sync can overwrite conflicting dashboard settings.
 Preserve the database and saved application state during updates.
 
-When requested, follow [sandboxes](../../../docs/harnesses.md) for hosted coding agent
+When requested, follow [sandboxes](../../../docs/coding-agents.md) for hosted coding agent
 execution and durable checkpoints, or [scaling](../../../docs/scaling.md) for replicas.

@@ -64,5 +64,5 @@ Say what is running and what you verified. Then point to what comes next:
 - [`/extend-agent`](../extend-agent/SKILL.md) to change an agent.
 - [`/improve`](../improve/SKILL.md) to harden one.
 - [`/deploy-platform`](../deploy-platform/SKILL.md) to put the platform in production.
-- Claude and Codex coding agents are off by default; [docs/harnesses.md](../../../docs/harnesses.md)
+- Claude and Codex coding agents are off by default; [docs/coding-agents.md](../../../docs/coding-agents.md)
   turns them on.

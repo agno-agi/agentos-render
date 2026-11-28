@@ -13,8 +13,8 @@ from agno.os import AgentOS, CompanyConfig, OSManager
 from agno.os.authz import PLATFORM, READ, RUN, Authorization, Role, UserDirectory
 from agno.tools.github import GithubTools
 
-# from agents.engineers import create_claude_engineer
-# from agents.engineers import create_codex_engineer
+# from agents.coding_agents import create_claude_agent
+# from agents.coding_agents import create_codex_agent
 from app.company import goals
 from app.interfaces import attach_interfaces, mcp_auth
 from app.registry import registry, shared_knowledge, shared_learning
@@ -34,8 +34,8 @@ member = Role("member", scopes=[*READ, *RUN])
 platform = Role("platform", scopes=[*READ, *RUN, *PLATFORM])
 
 agents: list[Any] = [
-    # create_claude_engineer(),
-    # create_codex_engineer(),
+    # create_claude_agent(),
+    # create_codex_agent(),
 ]
 
 agent_os = AgentOS(
