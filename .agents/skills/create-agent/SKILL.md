@@ -5,7 +5,7 @@ description: Create and register a code-defined agent in this AgentOS from a con
 
 # Create a New Agent
 
-> _Coding-agent workflow: run as `/create-agent` or by describing the task._
+> _For the coding agent on your computer: run as `/create-agent` or describe the task._
 
 Add one agent to this AgentOS as a source file in `agents/`, managed by git, registered with
 the platform and proven with a real run. Super Agent can also build agents when asked; those

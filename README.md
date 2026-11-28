@@ -100,8 +100,8 @@ It is given functions that read only: it cannot push, comment or open anything. 
 whatever the token can read, for every person who can chat with it, so scope the token to
 the repositories you mean. A fine-grained token with **Contents**, **Pull requests**,
 **Commit statuses** and **Checks** set to **Read-only** is enough; add **Issues** for it
-to read issues. Without a token the
-platform starts as before and Super Agent says it has no GitHub access.
+to read issues. Without a token the platform starts as before and Super Agent says it
+has no GitHub access.
 
 ## Skills
 
@@ -267,14 +267,16 @@ a sender without the `platform` role gets a private reply and no answer from Sup
 
 Add any other credentials your agents need directly in Render. Production has its
 own database, so add their documents there too. See [example.env](example.env) for
-settings and [scaling](docs/scaling.md) before adding API replicas.
+every setting, including the two that turn Slack on, and [scaling](docs/scaling.md)
+before adding API replicas.
 
-## Connect to Claude, ChatGPT, and coding clients
+## Connect Claude, ChatGPT and other clients
 
-For MCP clients like Claude and ChatGPT, set `MCP_CONNECT_SECRET` to a random secret in Render and redeploy. Connect the client to `https://YOUR-DOMAIN/mcp` and enter the secret on
-the consent page.
+Super Agent and your agents are also reachable over MCP. For Claude and ChatGPT, set
+`MCP_CONNECT_SECRET` to a random secret in Render and redeploy. Connect the client to
+`https://YOUR-DOMAIN/mcp` and enter the secret on the consent page.
 
-For supported coding clients:
+For Claude Code, Codex and Cursor on your computer:
 
 ```sh
 uvx agno connect --url https://YOUR-DOMAIN

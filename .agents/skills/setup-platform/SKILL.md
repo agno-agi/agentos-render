@@ -5,7 +5,7 @@ description: Set up this AgentOS from a fresh clone — confirm Docker, configur
 
 # Set Up the Platform
 
-> _Coding-agent workflow: run as `/setup-platform` or by describing the task._
+> _For the coding agent on your computer: run as `/setup-platform` or describe the task._
 
 Take the user from a fresh clone to a running platform, a first conversation with Super
 Agent and their first agent. Do

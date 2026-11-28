@@ -5,7 +5,7 @@ description: Author eval coverage for an agent in this AgentOS — read what the
 
 # Create Evals
 
-> _Coding-agent workflow: run as `/create-evals` or by describing the task._
+> _For the coding agent on your computer: run as `/create-evals` or describe the task._
 
 Turn what an agent promises into `Case` entries in [`evals/cases.py`](../../../evals/cases.py),
 so a regression shows up as a failed case. Read [`AGENTS.md`](../../../AGENTS.md) first.
