@@ -45,7 +45,7 @@ Read the matching skill in `.agents/skills/` before starting; `.claude/skills` l
 | `agents/` | Agents declared in code, including the Claude and Codex coding agents. |
 | `db/` | The shared PostgreSQL database and knowledge creation. |
 | `evals/` | Eval cases and the CLI entrypoint. |
-| `scripts/` | Setup, validation, image build and the AWS sandbox helper. |
+| `scripts/` | Setup, validation and the AWS sandbox helper. |
 | `compose.yaml`, `Dockerfile`, `render.yaml` | Local stack, API and sandbox images, Render Blueprint. |
 
 ## Develop

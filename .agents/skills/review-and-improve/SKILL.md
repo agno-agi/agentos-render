@@ -16,7 +16,7 @@ PR, note the base and head commits.
 
 Review the files the user named. For the whole repository, check that:
 
-- Every agent and team in `agents/` and `teams/` that should be served is registered in
+- Every agent in `agents/` that should be served is registered in
   `app/main.py` and described in `app/config.yaml`.
 - README, `AGENTS.md`, `example.env` and the skills name files, commands, settings and
   defaults that exist and work.
