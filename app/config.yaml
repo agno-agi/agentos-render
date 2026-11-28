@@ -3,13 +3,13 @@ manifest:
     description: "The one agent you talk to. It runs your agents and coding agents, and builds new ones."
     quick_prompts:
       - "Tell me about yourself."
-      - "Ask about my company, let's build our first project."
-      - "Build an agent that turns meeting notes into action items."
+      - "What can I do here? Show me one example."
+      - "Build a meeting-notes agent, then run it on sample notes."
   claude-1:
     description: "Claude Code, working on this repository."
     quick_prompts:
       - "What does this repository do? Answer in five lines."
-      - "Add an agent that summarizes a web page."
+      - "Add a web-page summary agent and show the diff."
       - "Review app/main.py and list three likely problems."
   codex-1:
     description: "Codex, working on this repository."

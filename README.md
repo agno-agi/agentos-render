@@ -98,10 +98,11 @@ request, its diff and checks, files, issues and code search. Ask it:
 
 It is given functions that read only: it cannot push, comment or open anything. It reads
 whatever the token can read, for every person who can chat with it, so scope the token to
-the repositories you mean. A fine-grained token with **Contents**, **Pull requests**,
-**Commit statuses** and **Checks** set to **Read-only** is enough; add **Issues** for it
-to read issues. Without a token the platform starts as before and Super Agent says it
-has no GitHub access.
+the repositories you mean. A fine-grained token with **Contents**, **Pull requests** and
+**Commit statuses** set to **Read-only** is recommended; add **Issues** for it to read
+issues. On a private repository, reading CI results may need a classic token with `repo`
+or a GitHub App; Super Agent says so when it could not read the checks. Without a token
+the platform starts as before and Super Agent says it has no GitHub access.
 
 ## Skills
 
