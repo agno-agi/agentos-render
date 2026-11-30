@@ -45,8 +45,9 @@ CHANGELOG = """\
 Keep notes/changelog.md, a short log of what changed on this AgentOS. Add one dated line
 each time something is built, changed or finished here: a new agent, an upgrade,
 a Routine that was added or paused. Keep the latest 20 lines and drop older ones.
-When asked what is new or what changed, read that file and also check what is waiting for a
-decision, then answer from both.
+When the file does not exist yet, create it: one dated line that says this AgentOS was set
+up, with the agents, Goals and Routines it starts with. When asked what is new or what
+changed, read that file and also check what is waiting for a decision, then answer from both.
 """
 
 agent_os = AgentOS(
