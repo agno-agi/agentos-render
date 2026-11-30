@@ -17,7 +17,7 @@ MAINTENANCE = f"""\
 Check whether the upstream template for this AgentOS is on a newer Agno version.
 
 Compare the Agno version pinned in this repository's pyproject.toml with the one pinned
-in upstream's pyproject.toml. If upstream is not a not newer, stop: propose nothing.
+in upstream's pyproject.toml. If upstream's is not newer, stop: propose nothing.
 
 If it is newer, propose one Task, "Upgrade to Agno <version>", with this brief:
 clone {UPSTREAM}, list what changed since this repository's Agno version, take the

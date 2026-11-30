@@ -2,8 +2,8 @@ manifest:
   superagent:
     description: "Super Agent builds, runs and manages your agent platform."
     quick_prompts:
-      - "What needs my attention?"
       - "What's new in this AgentOS?"
+      - "What needs my attention?"
       - "Build a context-manager agent: we give it raw information and it turns it into well-organised notes. Then give it what you know about this AgentOS."
   claude-1:
     description: "Claude Code."

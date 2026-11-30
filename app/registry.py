@@ -8,7 +8,6 @@ from os import getenv
 from agno.fs import FileSystem
 from agno.learn import LearningMachine, LearningMode, UserMemoryConfig, UserProfileConfig
 from agno.registry import Registry
-from agno.tools.calculator import CalculatorTools
 from agno.tools.file import FileGenerationTools
 from agno.tools.mcp import MCPTools
 from agno.tools.parallel import ParallelTools
@@ -51,7 +50,6 @@ registry = Registry(
         *get_web_tools(),
         shared_notes.tools(add_instructions=True),
         FileGenerationTools(enable_pdf_generation=True, enable_docx_generation=False),
-        CalculatorTools(),
     ],
     models=[default_model()],
     functions=[

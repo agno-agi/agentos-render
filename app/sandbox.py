@@ -1,4 +1,4 @@
-"""Optional Docker and AgentCore sandboxes."""
+"""Sandboxes for coding agents."""
 
 from collections.abc import Mapping
 from os import getenv
