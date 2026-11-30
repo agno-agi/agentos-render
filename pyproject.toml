@@ -8,7 +8,7 @@ license-files = ["LICENSE"]
 authors = [{ name = "Agno", email = "hello@agno.com" }]
 
 dependencies = [
-  "agno[anthropic,cel,claude,codex,csv,docx,excel,github,mcp,openai,os,pdf,pgvector,psycopg,reportlab,slack,website,agentcore-sandbox] @ git+https://github.com/agno-agi/agno.git@3451c77720ea27db043f48886231ed473282bc38#subdirectory=libs/agno",
+  "agno[anthropic,cel,claude,codex,csv,docx,excel,github,mcp,openai,os,pdf,pgvector,psycopg,reportlab,slack,website,agentcore-sandbox] @ git+https://github.com/agno-agi/agno.git@b68015cd2734a5c8e2b230cec05af90e2b5670bc#subdirectory=libs/agno",
   "parallel-web",
   "python-dotenv",
 ]
