@@ -1,7 +1,7 @@
 """Claude and Codex coding agents
 =============================
 
-Each coding agent has its own sign-in: a plan when its setting is given, else the API key.
+Each coding agent has its own sign-in: a subscription when provided, else the API key.
 Start with claude-1, codex-1, add claude-2, codex-2 when needed.
 """
 
@@ -21,9 +21,9 @@ cwd = str(Path(__file__).resolve().parents[1]) if sandbox is None else None
 
 
 def credential(parameter: str, setting: str) -> dict[str, Any]:
-    """The coding agent's plan sign-in, when its setting is given.
+    """The coding agent's subscription when set.
 
-    A setting that is present but empty is passed on, so the run fails and says so
+    A sub that is present but empty is passed on, so the run fails
     instead of quietly using the API key.
     """
     value = getenv(setting)
@@ -34,7 +34,7 @@ def create_claude_agent(number: int = 1) -> ClaudeAgent:
     return ClaudeAgent(
         id=f"claude-{number}",
         name=f"Claude {number}",
-        model="claude-opus-5-5",
+        model="claude-fable-5-2",
         db=db,
         cwd=cwd,
         sandbox=sandbox,
@@ -51,16 +51,18 @@ def create_codex_agent(number: int = 1) -> CodexAgent:
     return CodexAgent(
         id=f"codex-{number}",
         name=f"Codex {number}",
-        model="gpt-6.1-sol",
+        model="gpt-6.2-astra",
+        reasoning_effort="high",
         db=db,
         cwd=cwd,
         sandbox=sandbox,
         repositories=REPOSITORIES,
-        # Codex wraps each command in a sandbox of its own, which cannot start inside a sandbox
-        # container. A sandboxed coding agent is confined by its sandbox; on the API host Codex's own
-        # sandbox is the only protection, so it stays.
+        # Codex wraps each command in a sandbox of its own, which cannot start inside a sandbox.
         sandbox_mode="workspace-write" if sandbox is None else "full-access",
         approval_mode="auto_review",
+        # A ChatGPT sign-in includes the account's connected apps (GitHub, Gmail, Drive, Slack).
+        # Switch them off: a coding agent reaches only what its sandbox and GH_TOKEN allow.
+        config={"features": {"apps": False}},
         **credential("auth_json", f"CODEX_{number}_AUTH_JSON"),
         **credential("access_token", f"CODEX_{number}_ACCESS_TOKEN"),
     )

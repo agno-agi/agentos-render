@@ -1,21 +1,21 @@
 manifest:
   superagent:
-    description: "The one agent you talk to. It runs your agents and coding agents, and builds new ones."
+    description: "Super Agent builds, runs and manages your agent platform."
     quick_prompts:
-      - "Tell me about yourself."
-      - "Show me what you can do, with one example."
-      - "Build a meeting-notes agent, then run it on sample notes."
+      - "What needs my attention?"
+      - "What's new in this AgentOS?"
+      - "Build a context-manager agent: we give it raw information and it turns it into well-organised notes. Then give it what you know about this AgentOS."
   claude-1:
-    description: "Claude Code, working on any repository you name."
+    description: "Claude Code."
     quick_prompts:
-      - "What does this repository do? Answer in five lines."
-      - "Add a web-page summary agent and show the diff."
-      - "Review app/main.py and list three likely problems."
-  codex-1:
-    description: "Codex, working on any repository you name."
-    quick_prompts:
-      - "What does this repository do? Answer in five lines."
+      - "Help me understand this repository."
       - "Find one outdated line in the README and fix it."
-      - "Run the format and validate scripts. What fails?"
+      - "Review the codebase and recommend one improvement."
+  codex-1:
+    description: "Codex."
+    quick_prompts:
+      - "Help me understand this repository."
+      - "Find one outdated line in the README and fix it."
+      - "Review the codebase and recommend one improvement."
   pr-to-merge-ready:
     description: "Gets a pull request to merge-ready: two coding agents review and fix in a sandbox."
