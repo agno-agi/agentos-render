@@ -131,9 +131,11 @@ not show the deploy or your real data; say so in the pull request.
 ## Company
 
 - `app/company.py` declares the `AgentOS maintenance` Goal (id `this-agentos`) and its
-  `agentos-maintenance` Routine: Mondays at 09:00 UTC, disabled by default, proposing work and
-  accepting nothing. It is enabled from the Company page in the AgentOS UI, and each run spends
-  model calls.
+  `agentos-maintenance` Routine: Mondays at 09:00 UTC, enabled by default. It compares `version`
+  in this repository's `pyproject.toml` with the template's and, when the template's is newer,
+  proposes one Task, "Upgrade to version X". It proposes nothing else and accepts nothing.
+- Raise `version` in `pyproject.toml` with every template change a deployment should take: the
+  Routine sees nothing until the version moves.
 - Declarations seed the database once. Saved Goals, Sources and Routines keep later edits,
   so change saved records through the UI or API, not only in code.
 - Leave Routine executors unset to use Agno's default. Explicit executors must be registered

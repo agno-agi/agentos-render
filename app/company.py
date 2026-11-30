@@ -1,49 +1,39 @@
 """
 Company
-========
+=======
 """
 
 from pathlib import Path
 
 from agno.company import Goal, Routine, Source
 
-# Recommended: enable a coding agent in app/main.py, then add a line to these instructions
-# naming it as the executor for code changes, for example: "Use codex-1 for code changes."
+# The template this AgentOS was made from. The Routine reads its version from here.
+UPSTREAM = "https://raw.githubusercontent.com/agno-agi/agentos-render/main/pyproject.toml"
+
 # The instructions are saved when the Routine is first created. After that, edit the Routine
 # in the Company page.
 MAINTENANCE = """\
-Keep this AgentOS current, secure and working. Propose only demonstrated problems or
-released Agno changes affecting this repository. No new features, tables or refactors.
-Most runs should propose nothing.
+Check whether the template this AgentOS was made from has a newer version.
 
-Read AGENTS.md, the Goal status and open Projects and Tasks. Resume unfinished
-checks, then scan upgrades, security and quality. Stay within this Goal.
-Reserve your last 3 tool calls for updating status.
+Compare `version` in this repository's pyproject.toml with `version` in upstream's
+pyproject.toml. If upstream's is not newer, stop: propose nothing and message nobody.
 
-- Upgrades: compare the current Agno version with newer releases;
-  propose relevant upgrades with required checks.
-- Security: exposed secrets, weakened authorization, unnecessary tools, dependency advisories.
-- Quality: conflicting instructions or configuration, ineffective settings, missing or failing checks.
+If it is newer, propose one Task, "Upgrade to version <version>", with this brief:
+fetch upstream, list what changed since this repository's version, take the changes
+that are useful here, and open a pull request that says what was taken, what was left
+out and why. When the Agno pin changes, follow "Upgrading Agno" in AGENTS.md. This
+work changes a repository, so it needs a coding agent.
 
-Resolve code/docs disagreements using Goal context, decisions, tests and history.
-Never rewrite docs to excuse weakened protections or tests.
-Record unclear decisions in Goal status for a person; do not guess.
-
-When needed, propose one bounded Project per finding, named for its outcome, with one Task per PR.
-Reuse existing Projects. Cite file/line or release-note evidence, explain the change,
-why it matters, and say how to verify it.
-
-Always update Goal status before the tool limit: date, latest Agno release reviewed,
-checks completed and what to check next, even if the scan is incomplete.
+Propose nothing else.
 """
 
 goals = [
     Goal(
         id="this-agentos",
         name="AgentOS maintenance",
-        objective="Keep this AgentOS current, secure and working.",
+        objective="Keep this AgentOS up to date with the template it was made from.",
         sources=[
-            Source(type="website", reference="https://github.com/agno-agi/agno/releases"),
+            Source(type="website", reference=UPSTREAM),
             Source(type="git", reference=str(Path(__file__).resolve().parents[1])),
         ],
         routines=[
@@ -53,7 +43,7 @@ goals = [
                 # Mondays at 09:00 UTC.
                 cron_expr="0 9 * * 1",
                 instructions=MAINTENANCE,
-                enabled=False,
+                enabled=True,
                 auto_accept=False,
             ),
         ],

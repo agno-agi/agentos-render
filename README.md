@@ -23,8 +23,8 @@ Built with [Agno](https://github.com/agno-agi/agno), it gives you:
   PostgreSQL, and roles decide who can do what.
 - **An API and MCP server** to use your agents from your products, Claude and ChatGPT.
 
-The platform does not update itself. A weekly Routine, off by default, checks for new
-Agno releases and proposes the upgrade as a Task. A coding agent can then prepare the
+The platform does not update itself. A weekly Routine checks whether this template has
+a newer version and proposes the upgrade as a Task. A coding agent can then prepare the
 change for you to review, merge and deploy.
 
 Use the [AgentOS UI](https://os.agno.com) to chat with agents, inspect runs and traces,
@@ -85,9 +85,10 @@ Super Agent. A Goal is a standing aim with no end date; a Project is an outcome 
 finishes; a Task is one piece of work for one agent; a Routine runs on a schedule and
 proposes work.
 
-This template includes a weekly maintenance Routine that reviews the platform for
-relevant Agno updates, security issues, and quality problems. It is **disabled by
-default**. Enable it from the Company page to receive proposals for review.
+This template includes a weekly maintenance Routine. It compares this repository's
+version with the template's and, when the template's is newer, proposes one Task:
+"Upgrade to version X". It proposes nothing else and accepts nothing. To see the
+proposal, ask Super Agent "What needs a decision?" or open the Company page.
 
 ### Super Agent reads GitHub
 
@@ -134,9 +135,9 @@ Without a sandbox, coding agents run on the API host with its file and credentia
 [Sandboxes](docs/coding-agents.md#sandboxes-and-checkpoints) provide isolated execution
 and checkpoint recovery.
 
-The maintenance Routine gives its Tasks to Mini Agent, which does not change code. After
-you turn a coding agent on, open the Routine on the Company page and add a line to its
-instructions, such as "Use codex-1 for code changes."
+The maintenance Routine's upgrade Task changes this repository, so it needs a coding
+agent. Accept the proposal in chat and Super Agent suggests one. With no coding agent
+on, bring the new version in yourself with `git pull upstream main`.
 
 ### Get a pull request to merge-ready
 
