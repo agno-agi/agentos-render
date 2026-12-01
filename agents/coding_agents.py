@@ -35,6 +35,7 @@ def create_claude_agent(number: int = 1) -> ClaudeAgent:
         id=f"claude-{number}",
         name=f"Claude {number}",
         model="claude-fable-5-2",
+        effort="medium",
         db=db,
         cwd=cwd,
         sandbox=sandbox,
