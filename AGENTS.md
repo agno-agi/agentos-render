@@ -27,7 +27,7 @@ Read the matching skill in `.agents/skills/` before starting; `.claude/skills` l
 | Add an agent | [create-agent](.agents/skills/create-agent/SKILL.md) |
 | Change an agent or add a Studio capability | [extend-agent](.agents/skills/extend-agent/SKILL.md) |
 | Add eval coverage | [create-evals](.agents/skills/create-evals/SKILL.md) |
-| Harden an agent with simulations and targeted fixes | [improve](.agents/skills/improve/SKILL.md) |
+| Find where an agent lets its users down and fix the cause | [improve](.agents/skills/improve/SKILL.md) |
 | Review repository consistency and public readiness | [review-and-improve](.agents/skills/review-and-improve/SKILL.md) |
 | Deploy or change production configuration | [deploy-platform](.agents/skills/deploy-platform/SKILL.md) |
 
@@ -37,7 +37,7 @@ Read the matching skill in `.agents/skills/` before starting; `.claude/skills` l
 | --- | --- |
 | `app/main.py` | The AgentOS: database, Super Agent, Company, queue and registered agents. Super Agent gets `GithubTools(read_only=True)` when a GitHub token is set; keep it read-only. |
 | `app/company.py` | Goal, Source and Routine declarations. |
-| `app/config.yaml` | Descriptions and quick prompts shown in the UI. Every quick prompt is ten words or fewer. |
+| `app/config.yaml` | Descriptions and quick prompts shown in the UI. |
 | `app/registry.py` | What Studio can build with, plus web tools, shared knowledge, learning and notes. |
 | `app/settings.py` | Model factories. |
 | `app/interfaces.py` | MCP tools and OAuth; optional Slack. |
@@ -63,6 +63,21 @@ docker compose up -d --build   # API on http://localhost:8000, no JWT in develop
 
 In a sandbox, skip the `venv_setup.sh` line: the image already has every dependency, `ruff`, `pytest` and
 `mypy`, and a sandbox's files count toward its memory limit. Run `format.sh` and `validate.sh` directly.
+
+Python in `agents/`, `app/` and `db/` reloads when saved. After editing `app/config.yaml`, run
+`docker compose restart agentos-api`. After editing `.env`, run `docker compose up -d agentos-api`;
+a restart does not read `.env` again.
+
+To send an agent a request and read what it did:
+
+```sh
+curl -sS -X POST http://localhost:8000/agents/<agent-id>/runs \
+  --form-string "message=<the request>" --form-string "user_id=<a test user>" \
+  --form-string "stream=false" | jq '{status, session_id, content, tools: [.tools[]?.tool_name]}'
+```
+
+Super Agent is `/teams/superagent/runs`. Add `session_id` to continue a conversation. Runs are
+real: they spend model calls, are saved in the database, and do what the request asks.
 
 Dependencies are declared in `pyproject.toml`. After changing them, run
 `./scripts/generate_requirements.sh` and rebuild both Dockerfile targets. Do not add `uv.lock`.
@@ -145,8 +160,8 @@ not show the deploy or your real data; say so in the pull request.
 
 Setup is in [docs/coding-agents.md](docs/coding-agents.md). When changing this code:
 
-- The coding agents `claude-1` and `codex-1` are declared in `agents/coding_agents.py` and stay off until
-  their factories are enabled in `app/main.py`. Keep their IDs. Each is one worker with one
+- The coding agents `claude-1` and `codex-1` are declared in `agents/coding_agents.py`. One is on when
+  its factory is in the `agents` list in `app/main.py`. Keep their IDs. Each is one worker with one
   sign-in: `CLAUDE_1_OAUTH_TOKEN` and `CODEX_1_AUTH_JSON` (or `CODEX_1_ACCESS_TOKEN`) put them on plans; with none
   set they use `ANTHROPIC_API_KEY` and `OPENAI_API_KEY`, which is a supported choice. A coding agent on
   a plan must never be given the API key. `codex-1` on a plan runs one piece of work at a time.
