@@ -1,100 +1,98 @@
 ---
 name: deploy-platform
-description: Prepare a GitHub repository, deploy AgentOS through a Render Blueprint, configure authentication, and verify the live platform. Use for first deployment, redeployment, or production configuration changes.
+description: Deploy this AgentOS to Render through its Blueprint, turn on sign-in and check the live platform. Use when the person wants the platform live or in production, wants to redeploy or update what is deployed, or wants a production setting or credential changed.
 ---
 
-# Deploy the Platform on Render
+# Deploy the platform on Render
 
-Help the user deploy their platform through the Render dashboard. This repository is the
-platform's configuration: Render builds and runs what is pushed. Prepare the repository,
-guide the Blueprint setup, and verify the platform once it asks for sign-in.
-Read `AGENTS.md`, [render.yaml](../../../render.yaml), and `example.env`.
-Use the current [Render Blueprint docs](https://render.com/docs/infrastructure-as-code)
-when dashboard details are uncertain.
+Your job is to get this repository running on Render with sign-in on, and to show that it
+works. Render builds and runs whatever is pushed to the connected branch, from
+[render.yaml](../../../render.yaml). The person clicks in the Render dashboard and enters the
+secrets; you prepare the repository, tell them what to click and check each result.
 
-## 1. Prepare the GitHub repository
+You are done when the deployed platform runs with `RUNTIME_ENV=prd`, `/health` answers,
+`/agents` refuses a request with no token, and the AgentOS UI connects and gets an answer
+from Super Agent. Say which of these you checked yourself and which the person told you.
 
-Inspect the Git remotes, branch, and uncommitted changes. Reuse the user's repository
-if one exists. Otherwise, establish the GitHub owner, repository name, and visibility,
-then help create it using the available GitHub integration or `gh repo create`.
-Use a private repository unless the user wants it public.
+The order matters. A new deployment starts with no sign-in so that the AgentOS UI can
+connect and issue the key, so do steps 3 and 4 straight after step 2.
 
-Keep the template remote as `upstream` and make the user's repository `origin`.
-Commit the repository without credentials or local artifacts and push the
-deployment branch; it must include the user's agents, `Dockerfile` and root
-`render.yaml`. Help the user give Render's GitHub connection access to the repository.
+## 1. The repository
 
-The Blueprint creates an **AgentOS** project with a **Production** environment.
-To use another project name, set `projects[0].name` in `render.yaml` before pushing.
+Render deploys from a GitHub repository the person owns. If `origin` is still the public
+template, [Make this platform yours](../../../README.md#make-this-platform-yours) in the
+README has the commands; use a private repository unless they want it public. Push the
+branch to deploy, with their agents, `Dockerfile` and `render.yaml`, and no `.env`.
 
-## 2. Deploy the Blueprint
+Before pushing, read [`app/sandbox.py`](../../../app/sandbox.py) and the `agents` list in
+[`app/main.py`](../../../app/main.py). With a coding agent listed and `SANDBOX_ENABLED = True`,
+the Blueprint's `SANDBOX_PROVIDER=agentcore` stops the API from starting until the AWS
+settings in [docs/coding-agents.md](../../../docs/coding-agents.md#aws-agentcore-sandbox) are
+set in Render. Do that setup first, or deploy with sandboxes off and add them later.
 
-Identify the intended Render workspace and any existing deployment. Reuse its
-Blueprint, API service, and database when present; continue to configuration below.
-For a new deployment, guide the user through [Render](https://dashboard.render.com):
+The Blueprint creates a project named **AgentOS** with a **Production** environment. To use
+another name, change `projects[0].name` in `render.yaml` before the first deploy.
 
-1. Choose **New → Blueprint** and connect their GitHub repository.
-2. Select the deployment branch and root `render.yaml`.
-3. Enter `OPENAI_API_KEY` and set `RUNTIME_ENV` to `dev` for initial setup.
-4. Review the resources and billing, then choose **Deploy Blueprint**.
-5. Wait for the API to become live and copy its public HTTPS URL.
+## 2. The Blueprint
 
-The Blueprint starts one always-on API instance (`1c-2g`: 1 CPU, 2 GB RAM) and a
-PostgreSQL 18 database, both in **Virginia**. Initial setup runs without
-authentication, so go straight on to securing it. On an existing secured
-deployment, keep `RUNTIME_ENV=prd`.
+If the person already has this deployed, reuse its Blueprint, service and database and go to
+"Updating" below. For a new one, in the [Render dashboard](https://dashboard.render.com):
 
-## 3. Configure access
+1. **New > Blueprint**, connect the repository, choose the branch.
+2. Enter `OPENAI_API_KEY`, and `dev` for `RUNTIME_ENV`. Render asks for these two only now.
+3. Review what will be created and its cost, then **Deploy Blueprint**.
+4. Wait for the API to be live and copy its public HTTPS URL.
 
-At [os.agno.com](https://os.agno.com/?ref=render-template), create a **Live** connection
-using the Render URL. In **Settings → OS Security**, enable **Token-Based
-Authorization (JWT)** and copy the public verification key.
+It creates one always-on API instance (`1c-2g`: 1 CPU, 2 GB) and a PostgreSQL 18 database
+that accepts private connections only, both in Virginia.
 
-In the Render API service's **Environment** settings, configure:
+## 3. Sign-in
+
+In [AgentOS](https://os.agno.com/?ref=render-template), the person creates a **Live**
+connection with the Render URL, enables JWT authorization for it (when connecting, or later
+from the OS Settings page) and copies the public verification key.
+
+## 4. Production settings
+
+In the Render service's **Environment**, the person sets:
 
 | Variable | Value |
 | --- | --- |
-| `AGENTOS_URL` | Public HTTPS service URL, without a trailing slash; used by scheduling and MCP OAuth. |
-| `JWT_VERIFICATION_KEY` | Complete public PEM, with real line breaks and no surrounding quotes. |
-| `RUNTIME_ENV` | `prd`, set together with the verification key to enable production authorization. |
-| Model and integration credentials | Values required by the configured agents, such as `CLAUDE_1_OAUTH_TOKEN` or `ANTHROPIC_API_KEY` for the `claude-1` coding agent. |
+| `AGENTOS_URL` | The public HTTPS URL, with no trailing slash. Scheduling and MCP sign-in use it. |
+| `JWT_VERIFICATION_KEY` | The whole public PEM, with real line breaks and no quotes around it. |
+| `RUNTIME_ENV` | `prd`, in the same save as the key. With `prd` and no key the API refuses to start. |
+| What the agents need | For example `ANTHROPIC_API_KEY` or `CLAUDE_1_OAUTH_TOKEN` for `claude-1`. [example.env](../../../example.env) lists them. |
 
-Have the user enter secrets directly in Render. Preserve existing working settings,
-including `JWT_JWKS_FILE` when used for verification. Choose **Save, rebuild, and deploy**,
-inspect startup logs, and verify the AgentOS connection once the API is healthy.
-`RUNTIME_ENV` uses `sync: false`, so later Blueprint syncs preserve its dashboard value.
+Then **Save, rebuild, and deploy**. Secrets go into Render by the person's hand, never
+through you. Leave settings that already work as they are.
 
-For browser MCP access, set `MCP_CONNECT_SECRET` to a securely generated random
-secret, save and deploy, then connect the client to `<AGENTOS_URL>/mcp`. The user
-enters that secret on the consent page. Preserve an existing secret during updates
-and never print credentials. Coding clients can use `uvx agno connect --url <AGENTOS_URL>`.
+For Claude and ChatGPT to connect over MCP, also set `MCP_CONNECT_SECRET` to a long random
+value; the client connects to `<AGENTOS_URL>/mcp` and the person enters the secret on the
+consent page. Coding clients use `uvx agno connect --url <AGENTOS_URL>`.
 
-## 4. Verify the platform
+## 5. Check it
 
-Complete setup only after the production redeploy passes these checks:
+- `/health` answers and `/docs` loads.
+- `/agents` with no token is refused.
+- The AgentOS UI connects and Super Agent answers the person. With sign-in on, a new person
+  has the `member` role, which runs agents but not Super Agent; Super Agent needs the
+  `platform` role. [Deploy to Render](../../../README.md#deploy-to-render) in the README says
+  how to give it.
+- With MCP set up: a POST to `/mcp` with no token is refused and the person's client
+  connects. A plain `GET /mcp` shows nothing either way.
 
-- `RUNTIME_ENV=prd` is deployed, `/health` succeeds, and `/docs` loads.
-- `/agents` rejects unauthenticated requests; an authenticated request succeeds
-  within the user's permissions, and the AgentOS UI connects.
-- If MCP is configured, an unauthenticated initialization POST rejects access and
-  the intended client connects with authentication. A plain `GET /mcp` is not an auth test.
+Production has its own database. Agents built by Super Agent locally, documents and Company
+records are not there until they are added there.
 
-Production has its own database, so add any documents an agent needs there before
-testing it. Claim success only for what you verified.
+## Updating
 
-## 5. Hand over
+Push to the connected branch and watch the deploy; with auto-deploy off, **Manual Deploy >
+Deploy latest commit**. Change settings in **Environment**. Keep changes to the service or
+database in `render.yaml`, because the next Blueprint sync overwrites dashboard changes that
+conflict with it; `RUNTIME_ENV` and `OPENAI_API_KEY` are the exception and keep their
+dashboard values. Keep the database: every conversation, agent built in Studio and Company
+record is in it.
 
-Check that the Blueprint's project shows the API service and the PostgreSQL database
-in its **Production** environment. Give the user the live URL, the project and
-Blueprint links, and the verification results.
-
-## Updating the platform
-
-Push code to the connected branch and check the resulting deploy. If auto-deploy
-is disabled, choose **Manual Deploy → Deploy latest commit**. Edit production
-settings in **Environment** and save and deploy. Keep infrastructure changes in
-`render.yaml`; Blueprint sync can overwrite conflicting dashboard settings.
-Preserve the database and everything saved in it during updates.
-
-When requested, follow [sandboxes](../../../docs/coding-agents.md) for hosted coding agent
-execution and durable checkpoints, or [scaling](../../../docs/scaling.md) for replicas.
+Sandboxes for coding agents on the deployed platform are in
+[docs/coding-agents.md](../../../docs/coding-agents.md), and more than one API instance in
+[docs/scaling.md](../../../docs/scaling.md).
