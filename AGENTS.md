@@ -23,13 +23,13 @@ Read the matching skill in `.agents/skills/` before starting; `.claude/skills` l
 
 | Task | Skill |
 | --- | --- |
-| First local setup | [setup-platform](.agents/skills/setup-platform/SKILL.md) |
+| Set the platform up locally | [setup-platform](.agents/skills/setup-platform/SKILL.md) |
 | Add an agent | [create-agent](.agents/skills/create-agent/SKILL.md) |
-| Change an agent or add a Studio capability | [extend-agent](.agents/skills/extend-agent/SKILL.md) |
-| Add eval coverage | [create-evals](.agents/skills/create-evals/SKILL.md) |
+| Make a named change to an agent, or add something Studio can use | [extend-agent](.agents/skills/extend-agent/SKILL.md) |
+| Write eval cases | [create-evals](.agents/skills/create-evals/SKILL.md) |
 | Find where an agent lets its users down and fix the cause | [improve](.agents/skills/improve/SKILL.md) |
-| Review repository consistency and public readiness | [review-and-improve](.agents/skills/review-and-improve/SKILL.md) |
-| Deploy or change production configuration | [deploy-platform](.agents/skills/deploy-platform/SKILL.md) |
+| Check the repository does what its documents say | [review-and-improve](.agents/skills/review-and-improve/SKILL.md) |
+| Deploy to Render or change what is deployed | [deploy-platform](.agents/skills/deploy-platform/SKILL.md) |
 
 ## Layout
 
@@ -60,6 +60,10 @@ docker compose up -d --build   # API on http://localhost:8000, no JWT in develop
 ./scripts/format.sh
 ./scripts/validate.sh          # ruff and mypy; CI runs the same script
 ```
+
+Whenever `requirements.txt` changes, `deactivate` and run `./scripts/venv_setup.sh` again. A venv
+behind the pinned Agno fails `validate.sh` and the evals with errors that look like bugs in this
+repository.
 
 In a sandbox, skip the `venv_setup.sh` line: the image already has every dependency, `ruff`, `pytest` and
 `mypy`, and a sandbox's files count toward its memory limit. Run `format.sh` and `validate.sh` directly.
@@ -172,8 +176,8 @@ Setup is in [docs/coding-agents.md](docs/coding-agents.md). When changing this c
   limit on what a coding agent can reach.
 - `SANDBOX_PROVIDER` selects `docker` (local) or `agentcore` (hosted). A wrong provider or
   missing AgentCore settings must stop startup, never fall back to running on the host.
-- The Docker socket mount is off by default. Enable it only for local Docker sandboxes,
-  in the API container; sandboxes must not receive it.
+- Mount the Docker socket only for local Docker sandboxes, and only into the API container;
+  sandboxes must not receive it.
 - Runtime ARNs, buckets and tokens come from the environment and are never committed.
   Checkpoints go to `tmp/checkpoints` locally and S3 when hosted, not PostgreSQL.
 - A Task for a coding agent needs no Goal and no Source. Its brief names the repository, and the
@@ -196,8 +200,8 @@ Company work.
 | Check | What it shows |
 | --- | --- |
 | `./scripts/validate.sh` and `git diff --check` | Formatting, lint and types. |
-| `./scripts/mcp_check.sh` | MCP handshake and required tools, without a model call. |
-| `python -m evals --tag smoke` | Three Super Agent cases. Spends model calls, needs PostgreSQL and saves results. |
+| `./scripts/mcp_check.sh` | MCP handshake and required tools, without a model call. It checks the local stack unless `AGENTOS_URL` is exported. |
+| `python -m evals --tag smoke` | The cases tagged `smoke` in `evals/cases.py`. Spends model calls, needs PostgreSQL and saves results. |
 
 A running API does not show that agents, coding agents or Company Tasks work; run them.
 Local checks do not show that a deployment works. Record what you checked in `tmp/VERIFY.md`.
