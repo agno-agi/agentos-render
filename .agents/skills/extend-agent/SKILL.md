@@ -1,68 +1,55 @@
 ---
 name: extend-agent
-description: Change an existing agent in this AgentOS — add a tool or MCP server, add knowledge, memory or notes, make a capability available to agents built in Studio, refine instructions, or fix a known bug — then verify the change with a real run. Use when the user names a concrete change to an agent or wants a new building block on the platform. For hardening without a specific change in mind, use improve.
+description: Make a named change to an agent that already exists on this AgentOS, such as a new tool or MCP server, knowledge, memory or notes, different instructions or model, a fix for a known bug, or something new for agents built in Studio to use. Use when the person says what should change. When they want an agent better and have not said how, use improve. For a new agent use create-agent.
 ---
 
-# Extend an Agent
+# Extend an agent
 
-> _For the coding agent on your computer: run as `/extend-agent` or describe the task._
+Your job is to make the change the person named to an agent on this platform, and show it
+working with a request that uses it.
 
-Make the change the user asked for and prove it with a run that exercises it. Read
-[`AGENTS.md`](../../../AGENTS.md) first. Ask only for details that change the outcome.
+A good result is a small diff and one run where the change is visible: the new tool in the
+run's tool calls, the document in the answer, the new instruction followed. If the request
+leaves out something that changes the outcome, such as which agent or which account a tool
+should use, ask; otherwise choose and say what you chose.
 
-## 1. Find the agent
+## Where each thing is changed
 
-- A code agent has a file in `agents/`. Read its instructions, tools and model.
-- An agent built in Studio has no file (`is_component` is true in `GET /agents`). Change it by
-  asking Super Agent. Do not create a file with its ID; the file would hide it.
-- Super Agent, Platform Builder and Mini Agent belong to Agno. Configure Super Agent through
-  `OSManager(...)` in [`app/main.py`](../../../app/main.py); do not recreate them here.
-
-## 2. Make the change
-
-| Change | Where |
-|---|---|
-| Instructions, tools, model | The agent's file |
+| What you want to change | Where it lives |
+| --- | --- |
+| An agent's instructions, tools or model | Its file in `agents/` |
+| An agent built in Studio or by Super Agent | It has no file (`is_component` is true in `GET /agents`). Ask Super Agent to change it. A file with the same ID would hide it. |
+| Super Agent's own instructions and tools | `OSManager(...)` in [`app/main.py`](../../../app/main.py). The rest of Super Agent, Platform Builder and Mini Agent belong to Agno. |
+| The model every agent uses | [`app/settings.py`](../../../app/settings.py) |
+| A coding agent's model and settings | [`agents/coding_agents.py`](../../../agents/coding_agents.py) |
 | Remember each user | `learning=shared_learning` |
 | Search operator documents | `knowledge=shared_knowledge` (one object, not a list) |
 | Keep notes | Add `shared_notes.tools()` to `tools` |
-| Make something available in Studio | Declare it in [`app/registry.py`](../../../app/registry.py) |
+| Search and read the web | Add `*get_web_tools()` to `tools` |
+| An MCP server | `MCPTools(url=...)` in `tools`, as `get_web_tools()` does |
+| Make something available in Studio | Declare it in [`app/registry.py`](../../../app/registry.py), where the three shared objects above also live |
 | Description and quick prompts | [`app/config.yaml`](../../../app/config.yaml) |
+| A setting or credential | `.env`, and its name in [`example.env`](../../../example.env). Production has its own, set in Render. |
 | A new dependency | `pyproject.toml`, then `./scripts/generate_requirements.sh` and rebuild both images |
+| A Goal or a Routine | [`app/company.py`](../../../app/company.py) is read once, when the record is first created. Change a saved one in the Company page or ask Super Agent. |
 | A schedule | Ask Super Agent |
 
-Look up tools and their arguments in the Agno docs (the `agno-docs` MCP in
-[`.mcp.json`](../../../.mcp.json)). Try a new import in the running API before wiring it in,
-because `app/main.py` imports every agent and one bad import stops the platform:
+## What is not obvious
 
-```bash
-docker compose exec -T agentos-api python -c "from agno.tools.<module> import <Toolkit>"
-```
+- `app/main.py` imports every agent, so one bad import stops the whole platform, not one
+  agent. Try a new import in the running API before you use it:
+  `docker compose exec -T agentos-api python -c "from agno.tools.<module> import <Toolkit>"`.
+  If `/health` stops answering after a save, the reason is in `docker compose logs agentos-api`.
+- Look tools and their arguments up in the Agno docs (the `agno-docs` MCP in
+  [`.mcp.json`](../../../.mcp.json)) for the version pinned in `pyproject.toml`. Names change
+  between versions.
+- What reloads on save and what needs a restart is in
+  [`AGENTS.md`](../../../AGENTS.md#develop), with the command that sends an agent a request.
+  For a change to a tool, read the run's tool calls, not only the answer.
+- Agents with learning save what a test request tells them, under its `user_id`. Use a test
+  user and test data of your own.
+- Renaming or removing an agent leaves its saved sessions, schedules and Studio references
+  behind. Check them first; [`AGENTS.md`](../../../AGENTS.md#production) says what to keep.
 
-Check tool names in `app/registry.py` before adding a toolkit. Distinct toolkits can share
-function names, but unqualified references can become ambiguous; prefer distinct names.
-
-## 3. Verify
-
-Python changes reload on their own. After editing YAML, run
-`docker compose restart agentos-api`. After editing `.env`, run
-`docker compose up -d agentos-api` to recreate the container with the new environment.
-Then run a prompt that exercises the change:
-
-```bash
-mkdir -p tmp
-curl -sS -X POST http://localhost:8000/agents/<slug>/runs \
-  --form-string "message=<a prompt that exercises the change>" \
-  --form-string "user_id=extend-agent-check" \
-  --form-string "stream=false" --output tmp/extend-agent-run.json
-jq '{status, content, tools}' tmp/extend-agent-run.json
-```
-
-Use `/teams/superagent/runs` for Super Agent. Read the answer and the tool calls; a 200 alone
-is not a pass. Runs are real: Super Agent builds real components when asked to, and agents with
-learning save what they are told, so use test data you own. Finish with `./scripts/validate.sh`.
-
-## 4. Report
-
-Say what changed, show the diff, and say what you verified and what you did not. Suggest
-[`/improve`](../improve/SKILL.md) only if wider hardening would help.
+When several things about the agent are wrong and the person has not said which, that is
+[improve](../improve/SKILL.md).
