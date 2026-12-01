@@ -9,8 +9,8 @@ to set up. First enable an agent, then choose a sandbox for isolation and checkp
 
 ## Enable a coding agent
 
-The included agents are disabled by default. For a public deployment, complete JWT
-setup before enabling them.
+An included agent is on when `app/main.py` imports its factory and calls it in the `agents`
+list. For a public deployment, complete JWT setup before turning one on.
 
 1. Give the coding agent a sign-in, in `.env` locally or your hosted environment settings.
    A plan or an API key both work. For a plan, set `CLAUDE_1_OAUTH_TOKEN` for `claude-1`, or
@@ -19,8 +19,9 @@ setup before enabling them.
    each one. For an API key, `claude-1` uses `ANTHROPIC_API_KEY` and `codex-1` uses
    `OPENAI_API_KEY`, which is already set. When both are set the plan is used, and the
    coding agent is never given the API key.
-2. In [app/main.py](../app/main.py), uncomment the matching import from
-   `agents.coding_agents` and factory call in the `agents` list. Keep your other agents.
+2. In [app/main.py](../app/main.py), import the agent's factory from `agents.coding_agents`
+   and call it in the `agents` list. If those lines are there but commented out, uncomment
+   them. Keep your other agents.
 3. Locally, run `docker compose up -d`. On a host, run `./scripts/format.sh` (it needs the
    [local development](../README.md#local-development) environment), commit, push and deploy.
    Then open the agent in AgentOS.
@@ -60,8 +61,8 @@ Complete the backend setup below before deploying this change. Compose selects
 ### Local Docker sandbox
 
 Configure `.env` using the [local setup instructions](../README.md#or-run-it-yourself).
-Uncomment the `/var/run/docker.sock` mount under `agentos-api.volumes` in
-`compose.yaml`. From the repository root, build the sandbox image and start the platform:
+The `/var/run/docker.sock` mount under `agentos-api.volumes` in `compose.yaml` must be on;
+uncomment it if it is commented out. From the repository root, build the sandbox image and start the platform:
 
 ```sh
 docker build --target sandbox --load -t agno-sandbox:local .

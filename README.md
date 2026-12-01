@@ -15,8 +15,8 @@ Built with [Agno](https://github.com/agno-agi/agno), it gives you:
 - **Super Agent**, the one agent your team talks to: in the AgentOS UI, in Slack or
   through MCP.
 - **Agents, teams and workflows** you build in Python, in Studio or by asking Super Agent.
-- **Coding agents**: Claude 1 (Claude Code) and Codex 1 (Codex). They are off until you
-  turn them on.
+- **Coding agents**: Claude 1 (Claude Code) and Codex 1 (Codex), switched on in
+  `app/main.py`.
 - **Company**: Goals, Projects, Tasks and scheduled Routines, so work is on record and a
   person reviews it.
 - **Your own database and roles**: conversations, memory and knowledge stay in your
@@ -41,8 +41,9 @@ Clone https://github.com/agno-agi/agentos-render into a folder called agent-plat
 cd into it, and follow .agents/skills/setup-platform/SKILL.md.
 ```
 
-It checks Docker, helps you configure your API key, starts the platform, and builds
-an agent with you. If you've already cloned the repo, ask it to run `/setup-platform`.
+It checks Docker, helps you configure your API key, starts the platform and gets Super
+Agent answering. Your first agent is then one request to Super Agent. If you've already
+cloned the repo, ask it to run `/setup-platform`.
 
 ### Or run it yourself
 
@@ -124,8 +125,9 @@ The platform has two coding agents: **Claude 1** (`claude-1`, Claude Code) and *
 (`codex-1`, Codex). Ask Super Agent to give one a piece of work, or talk to one directly
 in AgentOS.
 
-They're **off by default**. Follow the [coding agents guide](docs/coding-agents.md) to
-enable them and configure credentials and sandboxes.
+Each is on when its factory is in the `agents` list in `app/main.py`. The
+[coding agents guide](docs/coding-agents.md) covers turning them on, their sign-ins and
+sandboxes.
 
 Once enabled, ask Super Agent:
 
@@ -243,7 +245,10 @@ Ask the coding agent on your computer to follow
 [/deploy-platform](.agents/skills/deploy-platform/SKILL.md), or:
 
 1. Push your repository to GitHub. In Render, choose **New → Blueprint**, connect
-   the repository, and select your branch and [render.yaml](render.yaml).
+   the repository, and select your branch and [render.yaml](render.yaml). With a coding
+   agent on and `SANDBOX_ENABLED = True` in `app/sandbox.py`, set up the
+   [AgentCore sandbox](docs/coding-agents.md#aws-agentcore-sandbox) first: the API does
+   not start on Render without its settings.
 2. Enter `OPENAI_API_KEY` and set `RUNTIME_ENV=dev` for initial setup. The Blueprint
    creates an API service and PostgreSQL database. Review the resources and deploy.
 3. Connect the service's HTTPS URL as a **Live** connection at
@@ -269,7 +274,7 @@ a sender without the `platform` role gets a private reply and no answer from Sup
 
 Add any other credentials your agents need directly in Render. Production has its
 own database, so add their documents there too. See [example.env](example.env) for
-every setting, including the two that turn Slack on, and [scaling](docs/scaling.md)
+the other settings, including the two that turn Slack on, and [scaling](docs/scaling.md)
 before adding API replicas.
 
 ## Connect Claude, ChatGPT and other clients
