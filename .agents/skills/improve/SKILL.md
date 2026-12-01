@@ -32,6 +32,7 @@ you could not know without this repository:
   check that your change is live. `GET /traces?session_id=<session-id>` lists one trace per
   run, and `GET /traces/<trace-id>` shows its steps: how long each took, what errored, and
   the earlier turns the model was sent. Read these before deciding why an answer was wrong.
+  Super Agent is a team: use `type=team`, because the wrong type returns nothing, not an error.
 - An agent with `learning=shared_learning` remembers each user across sessions. Use a new
   `user_id` for each side of a comparison, or what it learned before the fix answers for it
   after.
@@ -48,15 +49,19 @@ that failed. Three are not, and changing the agent for them makes it worse:
 - A credential, a document or a timeout. Fix the setup, not the instructions.
 - Super Agent, Platform Builder and Mini Agent belong to Agno. This repository only gives
   Super Agent extra instructions and tools, in `OSManager(...)` in
-  [`app/main.py`](../../../app/main.py). For anything else, give the person the request that
-  reproduces it; do not work around it here.
+  [`app/main.py`](../../../app/main.py), for what is particular to this company. They are the
+  end of its saved instructions; everything before them is Agno's, and Agno's source is in
+  the API container (`docker compose exec -T agentos-api python -c "import agno; print(agno.__path__)"`).
+  When the cause is Agno's, give the person the request that reproduces it and where in Agno
+  it comes from. An instruction added here to cancel out what Agno does is a workaround:
+  offer it, and add it only if they ask.
 
 The table in [extend-agent](../extend-agent/SKILL.md) says where each thing is changed,
 including agents that have no file. Make the change as small as the cause, and stop when the
 next change would only make one request pass. A request that failed and now passes is worth
 keeping: offer to add it with [create-evals](../create-evals/SKILL.md).
 
-What you have shown is the local stack. The deployed platform changes when this is deployed.
+This shows the fix on your local stack; it reaches the deployed platform when you deploy it.
 
 ## Real sessions from the deployed platform
 
@@ -72,7 +77,7 @@ export IMPROVE_AGENTOS_URL=https://<their-deployment>
 export IMPROVE_AGENTOS_JWT=<token>
 ```
 
-The token is copied from **Settings → OS Security** on their production connection in
+The token is copied from the OS Settings page of their production connection in
 [AgentOS](https://os.agno.com/?ref=render-template). Keep both out of `.env`: Compose passes
 everything in `.env` to the API container. If they are not set, ask for the export; do not ask
 for the token in chat, and never print it. Send it as `Authorization: Bearer` on GET requests
