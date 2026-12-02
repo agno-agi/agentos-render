@@ -26,14 +26,11 @@ WORKDIR /workspace
 RUN groupadd --gid 1000 sandbox \
     && useradd --uid 1000 --gid 1000 --home-dir /runtime --no-create-home sandbox
 
-# A sandbox's files are held in memory and count toward its memory limit, so nothing is
-# installed at run time: the checks' tools are in the image, and the marker tells
-# scripts/venv_setup.sh there is nothing to set up.
+# A sandbox's files are held in memory and count toward its memory limit, nothing is installed at run time
 RUN uv pip install --system mypy ruff pytest \
     && touch /etc/agentos-sandbox
 
-# PostgreSQL with pgvector, the version compose.yaml and render.yaml run, so a coding agent can test an
-# Agno upgrade against a database (AGENTS.md, "Upgrading Agno"). Nothing starts it; no cluster is created.
+# PostgreSQL with pgvector so coding agents can test changes to the AgentOS that require a database.
 RUN apt-get update \
     && apt-get install -y --no-install-recommends postgresql-common \
     && echo "create_main_cluster = false" >> /etc/postgresql-common/createcluster.conf \

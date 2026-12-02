@@ -2,7 +2,7 @@
 
 ############################################################################
 #
-#    Agno MCP Smoke Check
+#    MCP Smoke Check
 #
 #    Checks the handshake and required tools. Additional tools are welcome.
 #    Model calls happen only when --prompt is supplied.

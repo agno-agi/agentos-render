@@ -2,7 +2,7 @@
 
 ############################################################################
 #
-#    Agno Virtual Environment Setup
+#    Virtual Environment Setup
 #
 #    Usage: ./scripts/venv_setup.sh
 #

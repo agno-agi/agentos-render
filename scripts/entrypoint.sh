@@ -2,7 +2,7 @@
 
 ############################################################################
 #
-#    Agno Container Entrypoint
+#    Container Entrypoint
 #
 ############################################################################
 
@@ -33,8 +33,6 @@ if [[ "${WAIT_FOR_DB:-}" = true || "${WAIT_FOR_DB:-}" = True ]]; then
     echo ""
 fi
 
-# `$*` for the echo, `"$@"` for the exec — the echo wants one display string,
-# and only "$@" keeps an argument that contains spaces a single argument.
 echo -e "    ${DIM}> $*${NC}"
 echo ""
 exec "$@"
