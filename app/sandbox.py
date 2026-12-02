@@ -9,7 +9,7 @@ from agno.sandbox.checkpoint import FileCheckpointStore
 from agno.sandbox.docker import DockerSandbox
 
 SANDBOX_ENABLED = True
-# Cloned and ready in every new sandbox, e.g. Repository("https://github.com/YOUR-ORG/YOUR-REPO", branch="main").
+# Cloned repositories available in every sandbox. Can be empty.
 REPOSITORIES: list[Repository] = [Repository("https://github.com/agno-agi/agentos-render", branch="template-demo")]
 LOCAL_CHECKPOINTS = Path(__file__).resolve().parents[1] / "tmp" / "checkpoints"
 
