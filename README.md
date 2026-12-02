@@ -49,7 +49,7 @@ Once [localhost:8000/docs](http://localhost:8000/docs) loads:
 
 ## Put Super Agent to work
 
-Super Agent is where every request starts. Give it a concrete one:
+Super Agent manages your agent platform for you. Give it a try:
 
 > Build an agent that turns meeting notes into decisions and action items, then run it on these notes: …
 
