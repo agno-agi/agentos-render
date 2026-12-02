@@ -24,6 +24,7 @@ Read the matching skill in `.agents/skills/` before starting; `.claude/skills` l
 | Task | Skill |
 | --- | --- |
 | Set the platform up locally | [setup-platform](.agents/skills/setup-platform/SKILL.md) |
+| Turn on coding agents and their sandboxes | [setup-coding-agents](.agents/skills/setup-coding-agents/SKILL.md) |
 | Add an agent | [create-agent](.agents/skills/create-agent/SKILL.md) |
 | Make a named change to an agent, or add something Studio can use | [extend-agent](.agents/skills/extend-agent/SKILL.md) |
 | Write eval cases | [create-evals](.agents/skills/create-evals/SKILL.md) |
