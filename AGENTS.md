@@ -68,9 +68,9 @@ repository.
 In a sandbox, skip the `venv_setup.sh` line: the image already has every dependency, `ruff`, `pytest` and
 `mypy`, and a sandbox's files count toward its memory limit. Run `format.sh` and `validate.sh` directly.
 
-Python in `agents/`, `app/` and `db/` reloads when saved. After editing `app/config.yaml`, run
-`docker compose restart agentos-api`. After editing `.env`, run `docker compose up -d agentos-api`;
-a restart does not read `.env` again.
+Python in `agents/`, `app/` and `db/` reloads when saved. `app/config.yaml` is read when the API
+loads and saving it does not reload: run `docker compose restart agentos-api`. After editing `.env`,
+run `docker compose up -d agentos-api`; a restart does not read `.env` again.
 
 To send an agent a request and read what it did:
 
@@ -80,8 +80,9 @@ curl -sS -X POST http://localhost:8000/agents/<agent-id>/runs \
   --form-string "stream=false" | jq '{status, session_id, content, tools: [.tools[]?.tool_name]}'
 ```
 
-Super Agent is `/teams/superagent/runs`. Add `session_id` to continue a conversation. Runs are
-real: they spend model calls, are saved in the database, and do what the request asks.
+Super Agent is `/teams/superagent/runs`; what its members did is under `.member_responses[].tools`.
+Add `--form-string "session_id=<id>"` to continue a conversation. Runs are real: they spend model
+calls, are saved in the database, and do what the request asks.
 
 Dependencies are declared in `pyproject.toml`. After changing them, run
 `./scripts/generate_requirements.sh` and rebuild both Dockerfile targets. Do not add `uv.lock`.
