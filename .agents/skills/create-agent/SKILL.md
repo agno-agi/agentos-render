@@ -9,9 +9,9 @@ Your job is to add one agent to this platform as a file in `agents/`, and show i
 job on the running stack.
 
 A good result is an agent that answers a real request the way the person wanted, is listed by
-`GET /agents`, and has a description that tells Super Agent when to run it. Build from what
-the person asked for and say what you chose: its name, its ID, its tools. Ask only when the
-job itself is unclear or a tool needs a key that is not set.
+`GET /agents`, and has a description in `GET /config` that tells Super Agent when to run it.
+Build from what the person asked for and say what you chose: its name, its ID, its tools. Ask
+only when the job itself is unclear or a tool needs a key that is not set.
 
 Super Agent also builds agents when asked. Those are saved in the database of the platform it
 was asked on, so one built locally does not exist in production. An agent in a file is
@@ -58,9 +58,11 @@ meeting_notes = Agent(
   built in Studio hides that agent.
 - `db=get_postgres_db()` saves its conversations, and the two history lines let a follow-up
   message see the earlier turns.
-- It has no tools because it needs none. Web search, memory of each user, documents, notes
-  and MCP servers are one line each: see the table in
-  [extend-agent](../extend-agent/SKILL.md).
+- It has no tools because it needs none. To search and read the web, import `get_web_tools`
+  from `app.registry` and pass `tools=[*get_web_tools()]`; it works with no key. Memory of
+  each user, documents, notes and MCP servers are in the table in
+  [extend-agent](../extend-agent/SKILL.md). Say in the instructions what the agent does when
+  a tool fails.
 
 ## Register it
 
@@ -83,17 +85,17 @@ In [`app/config.yaml`](../../../app/config.yaml), under `manifest`, keyed by the
       - "What can you do with my meeting notes?"
 ```
 
-Super Agent reads the description to decide when to run the agent, so say what job it does.
-Quick prompts are sent exactly as written when someone clicks one in the UI, so each has to
-work with nothing added.
+Super Agent reads this description to decide when to run the agent, so say what job it does.
+`GET /agents` does not show it; `GET /config` does. Quick prompts are sent exactly as written
+when someone clicks one in the UI, so each has to work with nothing added.
 
 ## Show it working
 
 [`AGENTS.md`](../../../AGENTS.md#develop) has what reloads on save, the command that sends an
 agent a request, and how to run `./scripts/validate.sh`. Send the agent a request like the
-ones it will really get and read the answer. `app/main.py` imports every agent, so a mistake
-in the new file stops the whole platform: if `/health` stops answering, the reason is in
-`docker compose logs agentos-api`.
+ones it will really get, and read the answer and the tool calls. `app/main.py` imports every
+agent, so a mistake in the new file stops the whole platform: if `/health` stops answering,
+the reason is in `docker compose logs agentos-api`.
 
 Once it answers, it is in the Agents list of the [AgentOS UI](https://os.agno.com/?ref=render-template),
 at `POST /agents/<id>/runs`, behind the `run_agent` MCP tool, and Super Agent can run it by
