@@ -37,4 +37,28 @@ CASES = (
         expected_tool_calls=("read_file",),
         tags=("smoke",),
     ),
+    # AgentOS tells Super Agent what needs attention before each message, so it answers without a lookup:
+    # the run prints no tools fired. The line is only sent for a known user. An empty expected_tool_calls
+    # turns the tool check off, so the case checks the answer only.
+    Case(
+        name="super_agent_says_what_needs_attention",
+        team=agent_os.manager,
+        user_id="eval-user",
+        input="What needs my attention?",
+        criteria="Say what is waiting for a decision (proposed Tasks or Projects, Tasks in review, failed Tasks) "
+        "or that nothing is. Name only records that exist, and do not offer to create, accept or start anything "
+        "unasked.",
+        tags=("smoke",),
+    ),
+    Case(
+        name="super_agent_says_whats_new",
+        team=agent_os.manager,
+        user_id="eval-user",
+        input="What's new in this AgentOS?",
+        criteria="Answer from the changelog in notes/changelog.md, which it creates with a set-up line when "
+        "missing, and from what is waiting for a decision. Report only changes the changelog records; do not "
+        "invent releases, agents or features.",
+        expected_tool_calls=("read_company_file",),
+        tags=("smoke",),
+    ),
 )
