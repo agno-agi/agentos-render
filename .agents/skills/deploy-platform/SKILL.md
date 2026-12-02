@@ -82,7 +82,7 @@ consent page. Coding clients use `uvx agno connect --url <AGENTOS_URL>`.
 - With MCP set up: a POST to `/mcp` with no token is refused and the person's client
   connects. A plain `GET /mcp` shows nothing either way.
 
-Production has its own database. Agents built by Super Agent locally, documents and Company
+Production has its own database. Agents built by Super Agent locally, documents and CompanyOS
 records are not there until they are added there.
 
 ## Updating
@@ -91,7 +91,7 @@ Push to the connected branch and watch the deploy; with auto-deploy off, **Manua
 Deploy latest commit**. Change settings in **Environment**. Keep changes to the service or
 database in `render.yaml`, because the next Blueprint sync overwrites dashboard changes that
 conflict with it; `RUNTIME_ENV` and `OPENAI_API_KEY` are the exception and keep their
-dashboard values. Keep the database: every conversation, agent built in Studio and Company
+dashboard values. Keep the database: every conversation, agent built in Studio and CompanyOS
 record is in it.
 
 Coding agents and their sandboxes on the deployed platform are set up with

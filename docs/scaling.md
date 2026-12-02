@@ -1,53 +1,77 @@
-# Scaling guidance
+# Scaling
 
-## Initial deployment
+## Start with one instance
 
-Start with one always-running API instance, one Uvicorn worker and PostgreSQL.
-Redis is not required or included in the template. MCP uses the framework defaults,
-and Agno generates its internal scheduler credential automatically. The API needs
-no attached disk. A coding agent's local state may be lost when the API container is replaced;
-see [sandbox setup](coding-agents.md) for optional isolation and checkpoint recovery.
+The template runs one API instance that is always on, with one worker and PostgreSQL. That is
+enough for most teams. It needs no Redis and no attached disk.
 
-## Optional multi-replica architecture
+Without a sandbox, a coding agent's working files live in the API container and are lost when
+the container is replaced. [Sandboxes with checkpoints](coding-agents.md#sandboxes-and-checkpoints)
+keep that work.
 
-| Component | Responsibility |
-| --- | --- |
-| PostgreSQL | Saved conversations, Company records, schedule claims and the durable execution queue |
-| AgentCore | Isolated coding agent execution outside API containers |
-| S3 | Coding agent workspace and native-session checkpoints, restored after compute replacement |
-| Redis | Shared live run events and cancellation across API instances |
-| API replicas and load balancer | Serve requests using the same database, authorization and coordination configuration |
+## What changes with more than one instance
 
-S3, AgentCore and Redis are valid additions as the platform grows. Before enabling
-multiple API instances:
+A request can reach one instance while another one does the work. The instances then need a
+way to share what is happening.
 
-1. If you use coding agents, configure [AgentCore and S3](coding-agents.md#aws-agentcore-sandbox)
-   with the same repository and checkpoint bucket/prefix for the platform's replicas.
-   Platforms without coding agents do not need these sandbox resources.
-2. Install the Redis client and configure Agno's existing `QueueConfig.redis`
-   with a shared private Redis connection. Keep the durable queue in PostgreSQL.
-3. Configure a shared internal scheduler credential and consistent JWT/MCP
-   authentication across replicas. Independently generated scheduler tokens do
-   not authenticate calls routed to another instance.
-4. Choose MCP transport settings for the clients you support. Modern requests
-   are sessionless; legacy transport sessions need affinity or explicit stateless
-   mode, which gives up their back-channel requests and transport resumability.
-5. Keep queue timing/retry settings consistent and size database connections for
-   the workload. Use always-running instances for scheduler and queue workers.
+| Piece | What it does | When you need it |
+| --- | --- | --- |
+| PostgreSQL | Holds conversations, CompanyOS records, schedules and the queue of work. | Always. Every instance already shares it. |
+| Redis | Lets instances share live run events and requests to stop a run. | With more than one instance. |
+| AgentCore and S3 | Run coding agents outside the API and keep their checkpoints. | With coding agents. |
 
-Sticky sessions alone cannot share run events or cancellation: a request may
-reach instance A while a queue worker on B executes it. Redis supplies that shared
-coordination in the current Agno implementation. PostgreSQL supplies queue durability
-and worker-lease recovery; S3 supplies last-checkpoint coding agent recovery. These
-solve different parts of failure handling. Retrying a run can repeat external
-side effects, and checkpoints do not restore live processes or unsaved changes.
+Sticky sessions do not replace Redis. A request can reach instance A while a queue worker on
+instance B runs it, and only Redis lets A stream B's events or stop its run.
 
-## Verify before increasing replicas
+## Before you add a second instance
 
-Test through different instances and the provider's public endpoint: submit,
-stream, reconnect and cancel a run; continue a saved conversation; verify access
-controls, MCP clients and scheduled work. Replace an API instance and sandbox,
-then verify the expected queue and checkpoint recovery. Check generated-file and
-upload delivery separately: S3 checkpoints are not general artifact hosting.
+1. **Coding agents.** Set up [AgentCore and S3](coding-agents.md#aws-agentcore-sandbox). Every
+   instance must use the same runtime, checkpoint bucket and prefix. Skip this if you run no
+   coding agents.
+2. **Redis.** Add `redis` to the dependencies in `pyproject.toml` and run
+   `./scripts/generate_requirements.sh`. Then give the queue a private Redis that every
+   instance can reach, in [app/main.py](../app/main.py):
 
-The template does not provision or enable this optional architecture automatically.
+   ```python
+   queue=QueueConfig(durable=True, db=db, redis=getenv("REDIS_URL")),
+   ```
+
+   The queue itself stays in PostgreSQL.
+3. **One scheduler credential.** The scheduler calls the API with a credential that Agno
+   makes when an instance starts. With several instances each one makes its own, and a
+   scheduled call that reaches another instance is refused. Set one for all of them by
+   passing `internal_service_token` to `AgentOS` in `app/main.py`, read from a setting you
+   add to your host.
+4. **The same sign-in settings.** `JWT_VERIFICATION_KEY` and `MCP_CONNECT_SECRET` must be the
+   same on every instance. On Render they are, because instances share the service's
+   environment.
+5. **MCP clients.** Current clients send each request on its own, so any instance can answer.
+   Older clients keep a session open and must reach the same instance every time. Either
+   turn on sticky sessions for them, or set `stateless=True` on `MCPConfig` in
+   [app/interfaces.py](../app/interfaces.py). Stateless mode turns off what needs a session:
+   requests from the server to the client, and picking up a dropped stream.
+6. **Add the instance.** Raise `numInstances` in [render.yaml](../render.yaml). Keep
+   instances always on, because the scheduler and the queue workers run inside them. Each
+   instance opens its own database connections, so check your database plan allows them.
+
+## What recovery covers
+
+- **The queue in PostgreSQL.** Work that was waiting or running when an instance stopped is
+  picked up again. A run that is tried again can repeat an action outside the platform, such
+  as sending a message twice.
+- **Checkpoints in S3.** A coding agent's files and its coding session come back from the last
+  checkpoint. Running processes and unsaved changes do not, and a checkpoint cannot undo a
+  push to GitHub.
+
+## Test before you rely on it
+
+Test through the public address, so requests reach different instances:
+
+- Start a run, stream it, reconnect to it and stop it.
+- Continue a saved conversation.
+- Check that sign-in, roles, MCP clients and scheduled work behave the same.
+- Replace an API instance and a sandbox, and check that queued work and checkpoints come back.
+- Check that files agents create, and files people upload, still reach them. S3 checkpoints
+  are not file hosting.
+
+The template does not set any of this up for you.

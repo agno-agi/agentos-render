@@ -5,7 +5,7 @@ AgentOS gives your company one place to build, run and manage its agents. Run co
 ## What's included
 
 - **Super Agent** is the agent your team talks to about the platform. Ask it to build an agent, run one you already have or hand a task to the right agent.
-- **Company OS** organizes large bodies of work into goals, projects and tasks. Your team approves tasks, tracks progress and reviews the results.
+- **CompanyOS** organizes large bodies of work into goals, projects and tasks. Your team approves tasks, tracks progress and reviews the results.
 - **Custom agents, teams and workflows** for your team or your customers. Create them in Studio, write them in Python or ask Super Agent to build them for you.
 - **Coding agents like Claude Code and Codex** take on the long tail of engineering work for your team. Run them from the AgentOS UI or an MCP client, or ask Super Agent to hand them a task.
 - **Everything your agents need to do their work.** Agents can draw on company knowledge, remember past conversations, learn from experience, read and write files, and use tools to work with your systems.
@@ -101,7 +101,7 @@ python -m evals --tag smoke
 
 - [Build your first agent](https://docs.agno.com/agent-platform/first-agent)
 - [Run coding agents](https://docs.agno.com/agent-platform/coding-agents)
-- [Organize work with Company OS](https://docs.agno.com/agent-platform/company-os)
+- [Organize work with CompanyOS](https://docs.agno.com/agent-platform/company-os)
 - [Connect Slack](https://docs.agno.com/agent-platform/connect-slack)
 - [Deploy to Render](https://docs.agno.com/agent-platform/deploy-render)
 - [Scale the platform](https://docs.agno.com/agent-platform/scaling)

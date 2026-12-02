@@ -30,7 +30,10 @@ list. For a public deployment, complete JWT setup before turning one on.
 
 Try:
 
-> Explain this project and suggest three improvements to its agents. Don't change any files yet.
+> Explain what https://github.com/YOUR-ORG/YOUR-REPO does and suggest three improvements. Don't change any files.
+
+Name the repository in the request. In a new sandbox there is no project until the coding
+agent clones one.
 
 [agents/coding_agents.py](../agents/coding_agents.py) defines their models and options.
 On the API host, Codex keeps its own command sandbox (`workspace-write`). In a sandbox it runs
@@ -372,7 +375,7 @@ Try:
 > In YOUR-ORG/YOUR-REPO, make a small improvement on a new branch, run the relevant
 > checks, and open a pull request. Do not merge it.
 
-Review the PR before scheduling improvement work. In direct mode, the deployed API
+Review the PR before scheduling improvement work. Without a sandbox, the deployed API
 image has no `.git` directory; ask the agent to clone the repository into a separate
 writable directory first. In a sandbox the coding agent clones what it needs.
 

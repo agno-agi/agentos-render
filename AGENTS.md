@@ -16,6 +16,8 @@ sandbox lifecycle belong to Agno. `CLAUDE.md` links to this file.
   against the Agno version pinned in `pyproject.toml`.
 - Keep the template lean. Add abstractions, tests and infrastructure only for a concrete need.
 - Never print or commit credentials.
+- `.mcp.json` connects you to the Agno documentation. Use it to check how Agno behaves
+  before you change how this repository uses it.
 
 ## Skills
 
@@ -36,10 +38,10 @@ Read the matching skill in `.agents/skills/` before starting; `.claude/skills` l
 
 | Path | What it holds |
 | --- | --- |
-| `app/main.py` | The AgentOS: database, Super Agent, Company, queue and registered agents. Super Agent gets `GithubTools(read_only=True)` when a GitHub token is set; keep it read-only. |
+| `app/main.py` | The AgentOS: database, Super Agent, CompanyOS, queue and registered agents. Super Agent gets `GithubTools(read_only=True)` when a GitHub token is set; keep it read-only. |
 | `app/company.py` | Goal, Source and Routine declarations. |
 | `app/config.yaml` | Descriptions and quick prompts shown in the UI. |
-| `app/registry.py` | What Studio can build with, plus web tools, shared knowledge, learning and notes. |
+| `app/registry.py` | What Super Agent and Studio can give the agents they build: web search, GitHub reading, file creation, shared knowledge, learning and notes. |
 | `app/settings.py` | Model factories. |
 | `app/interfaces.py` | MCP tools and OAuth; optional Slack. |
 | `app/sandbox.py` | Sandbox switch, provider, ready repositories and checkpoints. |
@@ -146,9 +148,9 @@ not show the deploy or your real data; say so in the pull request.
   knowledge base with `create_knowledge()` so it gets its own contents store.
 - Shared resources come from `app/registry.py`: `shared_knowledge` (operator documents),
   `shared_learning` (per-user profiles and memories) and `shared_notes.tools()` (a notebook in
-  PostgreSQL). Company knowledge belongs in the Company wiki.
+  PostgreSQL). Company knowledge belongs in the CompanyOS wiki.
 
-## Company
+## CompanyOS
 
 - `app/company.py` declares the `AgentOS maintenance` Goal (id `this-agentos`) and its
   `agentos-maintenance` Routine: Mondays at 09:00 UTC, enabled by default. It compares the Agno
@@ -163,7 +165,8 @@ not show the deploy or your real data; say so in the pull request.
 
 ## Coding agents and sandboxes
 
-Setup is in [docs/coding-agents.md](docs/coding-agents.md). When changing this code:
+To set them up, follow the [setup-coding-agents](.agents/skills/setup-coding-agents/SKILL.md)
+skill; [docs/coding-agents.md](docs/coding-agents.md) is the reference. When changing this code:
 
 - The coding agents `claude-1` and `codex-1` are declared in `agents/coding_agents.py`. One is on when
   its factory is in the `agents` list in `app/main.py`. Keep their IDs. Each is one worker with one
@@ -194,7 +197,7 @@ verification key. Keep `prd` on a secured deployment.
 
 Removing a declaration does not remove saved records. Before renaming or removing a
 component, check saved schedules and Studio references, and keep existing sessions, notes and
-Company work.
+CompanyOS work.
 
 ## Verification
 
@@ -204,7 +207,7 @@ Company work.
 | `./scripts/mcp_check.sh` | MCP handshake and required tools, without a model call. It checks the local stack unless `AGENTOS_URL` is exported. |
 | `python -m evals --tag smoke` | The cases tagged `smoke` in `evals/cases.py`. Spends model calls, needs PostgreSQL and saves results. |
 
-A running API does not show that agents, coding agents or Company Tasks work; run them.
+A running API does not show that agents, coding agents or CompanyOS Tasks work; run them.
 Local checks do not show that a deployment works. Record what you checked in `tmp/VERIFY.md`.
 Keep evals in `evals/cases.py` with Agno's `criteria` and `expected_tool_calls`; do not add
 custom scoring or cleanup machinery.

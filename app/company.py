@@ -1,6 +1,6 @@
 """
-Company
-=======
+CompanyOS
+=========
 """
 
 from pathlib import Path
