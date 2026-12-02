@@ -37,9 +37,7 @@ CASES = (
         expected_tool_calls=("read_file",),
         tags=("smoke",),
     ),
-    # AgentOS tells Super Agent what needs attention before each message, so it answers without a lookup:
-    # the run prints no tools fired. The line is only sent for a known user. An empty expected_tool_calls
-    # turns the tool check off, so the case checks the answer only.
+    # AgentOS tells Super Agent what needs attention before each message, so it answers without a lookup.
     Case(
         name="super_agent_says_what_needs_attention",
         team=agent_os.manager,
