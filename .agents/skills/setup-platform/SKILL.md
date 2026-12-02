@@ -55,7 +55,6 @@ Offer these. If the person has already asked for one, go on to it.
 - **Their own repository.** `origin` still points at the public template.
   [Make this platform yours](../../../README.md#make-this-platform-yours) in the README has
   the three commands.
-- **Coding agents.** The ones in the `agents` list in [`app/main.py`](../../../app/main.py)
-  each need a sign-in, and a sandbox image when `SANDBOX_ENABLED` is `True` in
-  `app/sandbox.py`: [docs/coding-agents.md](../../../docs/coding-agents.md).
+- **Coding agents.** Claude Code and Codex, each in a sandbox of its own:
+  [setup-coding-agents](../setup-coding-agents/SKILL.md).
 - **Production.** [deploy-platform](../deploy-platform/SKILL.md).

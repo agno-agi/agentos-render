@@ -7,6 +7,8 @@ build features, run checks, and open pull requests once you configure GitHub acc
 A coding agent works on any repository you name in your request. There is no repository
 to set up. First enable an agent, then choose a sandbox for isolation and checkpoint recovery.
 
+To have your own coding agent do the setup, ask it to run `/setup-coding-agents`.
+
 ## Enable a coding agent
 
 An included agent is on when `app/main.py` imports its factory and calls it in the `agents`
@@ -15,7 +17,7 @@ list. For a public deployment, complete JWT setup before turning one on.
 1. Give the coding agent a sign-in, in `.env` locally or your hosted environment settings.
    A plan or an API key both work. For a plan, set `CLAUDE_1_OAUTH_TOKEN` for `claude-1`, or
    `CODEX_1_AUTH_JSON` (or `CODEX_1_ACCESS_TOKEN` on ChatGPT Enterprise) for `codex-1`;
-   [the README](../README.md#sign-a-coding-agent-in-a-plan-or-an-api-key) shows how to make
+   [the section below](#sign-a-coding-agent-in-a-plan-or-an-api-key) shows how to make
    each one. For an API key, `claude-1` uses `ANTHROPIC_API_KEY` and `codex-1` uses
    `OPENAI_API_KEY`, which is already set. When both are set the plan is used, and the
    coding agent is never given the API key.
@@ -34,6 +36,83 @@ Try:
 On the API host, Codex keeps its own command sandbox (`workspace-write`). In a sandbox it runs
 with `full-access`: the sandbox is the boundary, and Codex's own cannot start inside one.
 To disable an agent, comment out its import and factory call and redeploy.
+
+## Sign a coding agent in: a plan or an API key
+
+Each coding agent is one worker with one sign-in of its own. Both ways are supported:
+
+- **A plan you already pay for.** `claude-1` runs on a Claude plan with
+  `CLAUDE_1_OAUTH_TOKEN`. `codex-1` runs on a ChatGPT plan with `CODEX_1_AUTH_JSON`, or
+  with `CODEX_1_ACCESS_TOKEN` on ChatGPT Enterprise. The work is billed to that plan.
+- **An API key.** With no plan sign-in, `claude-1` uses `ANTHROPIC_API_KEY` and `codex-1`
+  uses `OPENAI_API_KEY`, the key the platform already has. The work is billed at API
+  prices.
+
+Which one a coding agent uses:
+
+| What is set | What it uses |
+| --- | --- |
+| A plan sign-in and an API key | The plan. The coding agent is never given the API key, on the API host or in a sandbox. Your other agents still use the key. |
+| An API key and no plan sign-in | The API key. For `codex-1` this is every time you give it no plan sign-in, because `OPENAI_API_KEY` is always set. |
+| Neither (`claude-1` only) | Nothing: it has no way to sign in and its run fails. |
+| A plan sign-in that is empty, expired or refused | Nothing: its run fails and says so. It does not switch to the API key. |
+
+Set these in `.env` locally and run `docker compose up -d`, or set them in your API
+host's environment settings and redeploy. `docker compose restart` does not read `.env`
+again.
+
+**`claude-1`: `CLAUDE_1_OAUTH_TOKEN`.** On a computer with a browser and Claude Code
+installed, run:
+
+```sh
+claude setup-token
+```
+
+Approve it in the browser with the account whose Claude plan the coding agent should use, and
+paste the code the browser shows back into the terminal. The terminal then prints the
+OAuth token, which starts with `sk-ant-oat01-`. Copy that into `CLAUDE_1_OAUTH_TOKEN`; the
+coding agent passes it to Claude Code as `CLAUDE_CODE_OAUTH_TOKEN`. The OAuth token lasts one
+year and Claude Code does not save it anywhere, so keep it in your secret store.
+
+**`codex-1`: `CODEX_1_AUTH_JSON`.** This is the ChatGPT sign-in (`auth.json`), the way to
+put Codex on a ChatGPT plan today. On a computer with a browser and the Codex CLI
+installed, make a sign-in that only this coding agent will use, in a folder of its own,
+so it is not the sign-in on your laptop:
+
+```sh
+mkdir -p ~/.codex-1
+printf 'cli_auth_credentials_store = "file"\n' > ~/.codex-1/config.toml
+CODEX_HOME=~/.codex-1 codex login
+```
+
+Sign in with the account whose ChatGPT plan the coding agent should use. Put the contents of
+`~/.codex-1/auth.json` into `CODEX_1_AUTH_JSON`, on one line. In `.env`, wrap it in
+single quotes. Then delete `~/.codex-1`, and do not use that sign-in anywhere else:
+Codex replaces the tokens in it as it works, and the copy that is left behind stops
+working. The platform keeps the current copy, encrypted, in its database, so the setting
+only has to be right once. If `codex-1` ever fails to sign in, make a new sign-in the
+same way and replace the setting.
+
+**`codex-1` on ChatGPT Enterprise: `CODEX_1_ACCESS_TOKEN`.** A ChatGPT Enterprise
+workspace can issue Codex access tokens. If yours does, use one instead of the sign-in:
+on the workspace's **Access tokens** page, create a token with the **Codex** scope and an
+expiry, and put it in `CODEX_1_ACCESS_TOKEN`. The coding agent passes it to Codex as
+`CODEX_ACCESS_TOKEN`. Codex does not replace this token as it works, so nothing is stored
+and `codex-1` is not limited to one piece of work at a time. When it expires, create a
+new one and replace the setting. Set `CODEX_1_AUTH_JSON` or `CODEX_1_ACCESS_TOKEN`, not
+both: with both set AgentOS does not start. This path has not been run
+against a real Enterprise workspace.
+
+Treat these values like passwords. Never commit them or paste them into a chat.
+
+Two more things to know:
+
+- **`codex-1` on a ChatGPT sign-in does one piece of work at a time.** A second Task or queued run
+  waits for the first to finish. A direct request while it is working is answered with
+  "codex-1 is busy". `claude-1` is not limited.
+- **More coding agents.** Add `create_claude_agent(2)` or `create_codex_agent(2)` in
+  `app/main.py` for `claude-2` and `codex-2`. They read `CLAUDE_2_OAUTH_TOKEN` and
+  `CODEX_2_AUTH_JSON`. Give each its own sign-in; never share one between two coding agents.
 
 ## Sandboxes and checkpoints
 

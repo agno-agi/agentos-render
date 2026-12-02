@@ -28,7 +28,8 @@ Before pushing, read [`app/sandbox.py`](../../../app/sandbox.py) and the `agents
 [`app/main.py`](../../../app/main.py). With a coding agent listed and `SANDBOX_ENABLED = True`,
 the Blueprint's `SANDBOX_PROVIDER=agentcore` stops the API from starting until the AWS
 settings in [docs/coding-agents.md](../../../docs/coding-agents.md#aws-agentcore-sandbox) are
-set in Render. Do that setup first, or deploy with sandboxes off and add them later.
+set in Render. Do that setup first, or deploy with sandboxes off and add them later with
+[setup-coding-agents](../setup-coding-agents/SKILL.md).
 
 The Blueprint creates a project named **AgentOS** with a **Production** environment. To use
 another name, change `projects[0].name` in `render.yaml` before the first deploy.
@@ -76,8 +77,8 @@ consent page. Coding clients use `uvx agno connect --url <AGENTOS_URL>`.
 - `/agents` with no token is refused.
 - The AgentOS UI connects and Super Agent answers the person. With sign-in on, a new person
   has the `member` role, which runs agents but not Super Agent; Super Agent needs the
-  `platform` role. [Deploy to Render](../../../README.md#deploy-to-render) in the README says
-  how to give it.
+  `platform` role. Give it to the people who should have it in the AgentOS UI's user
+  management, or through the `/authz` API.
 - With MCP set up: a POST to `/mcp` with no token is refused and the person's client
   connects. A plain `GET /mcp` shows nothing either way.
 
@@ -93,6 +94,6 @@ conflict with it; `RUNTIME_ENV` and `OPENAI_API_KEY` are the exception and keep 
 dashboard values. Keep the database: every conversation, agent built in Studio and Company
 record is in it.
 
-Sandboxes for coding agents on the deployed platform are in
-[docs/coding-agents.md](../../../docs/coding-agents.md), and more than one API instance in
+Coding agents and their sandboxes on the deployed platform are set up with
+[setup-coding-agents](../setup-coding-agents/SKILL.md), and more than one API instance in
 [docs/scaling.md](../../../docs/scaling.md).

@@ -1,4 +1,4 @@
-# AgentOS on Render. See README.md for deployment and authentication setup.
+# AgentOS on Render. The deploy-platform skill covers deployment and sign-in.
 
 projects:
   - name: AgentOS
