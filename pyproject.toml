@@ -1,7 +1,7 @@
 [project]
 name = "AgentOS"
 version = "1.0.0"
-description = "AgentOS: the enterprise agent platform."
+description = "AgentOS: The Agent Platform for Your Company"
 requires-python = ">=3.14,<4"
 readme = "README.md"
 license-files = ["LICENSE"]
