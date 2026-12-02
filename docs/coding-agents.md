@@ -30,7 +30,10 @@ list. For a public deployment, complete JWT setup before turning one on.
 
 Try:
 
-> Explain this project and suggest three improvements to its agents. Don't change any files yet.
+> Explain what https://github.com/YOUR-ORG/YOUR-REPO does and suggest three improvements. Don't change any files.
+
+Name the repository in the request. In a new sandbox there is no project until the coding
+agent clones one.
 
 [agents/coding_agents.py](../agents/coding_agents.py) defines their models and options.
 On the API host, Codex keeps its own command sandbox (`workspace-write`). In a sandbox it runs
@@ -372,7 +375,7 @@ Try:
 > In YOUR-ORG/YOUR-REPO, make a small improvement on a new branch, run the relevant
 > checks, and open a pull request. Do not merge it.
 
-Review the PR before scheduling improvement work. In direct mode, the deployed API
+Review the PR before scheduling improvement work. Without a sandbox, the deployed API
 image has no `.git` directory; ask the agent to clone the repository into a separate
 writable directory first. In a sandbox the coding agent clones what it needs.
 
@@ -394,6 +397,25 @@ REPOSITORIES = [Repository("https://github.com/YOUR-ORG/YOUR-REPO", branch="main
 
 The list saves the coding agent a step. It does not limit what the coding agent may clone:
 the GitHub token does, so scope the token to the repositories you mean.
+
+## Get a pull request to merge-ready
+
+With both coding agents enabled and running in [sandboxes](#sandboxes-and-checkpoints),
+the platform has a workflow, **PR to merge-ready**. Ask Super Agent:
+
+> Get this PR to merge-ready: https://github.com/YOUR-ORG/YOUR-REPO/pull/123
+
+It runs in the background and Super Agent reports when it is done. Each round, `claude-1`
+and `codex-1` review the pull request at the same time without seeing each other's
+review. A triage agent keeps only the real problems a user would hit and drops nitpicks.
+If nothing is kept, the pull request is merge-ready. Otherwise `claude-1` fixes the kept
+points in its sandbox and the next round reviews the result. It stops after three rounds.
+
+The report gives the result first, then what triage kept and dropped in each round and
+why, the fix as a diff, and both reviews in full. The coding agents are told never to push or
+comment, so the fix stays in the sandbox: apply the diff to the branch yourself. It works
+on a pull request of any repository the GitHub token reaches. The steps are
+in `workflows/merge_ready.py`; change them there.
 
 ## Scaling
 
