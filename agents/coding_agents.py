@@ -1,5 +1,6 @@
-"""Claude and Codex coding agents
-=============================
+"""
+Coding agents
+=============
 
 Each coding agent has its own sign-in: a subscription when provided, else the API key.
 Start with claude-1, codex-1, add claude-2, codex-2 when needed.
@@ -20,7 +21,7 @@ sandbox = sandbox_provider()
 cwd = str(Path(__file__).resolve().parents[1]) if sandbox is None else None
 
 
-def credential(parameter: str, setting: str) -> dict[str, Any]:
+def credentials(parameter: str, setting: str) -> dict[str, Any]:
     """The coding agent's subscription when set.
 
     A sub that is present but empty is passed on, so the run fails
@@ -42,7 +43,7 @@ def create_claude_agent(number: int = 1) -> ClaudeAgent:
         repositories=REPOSITORIES,
         system_prompt={"type": "preset", "preset": "claude_code"},
         permission_mode="auto",
-        **credential("oauth_token", f"CLAUDE_{number}_OAUTH_TOKEN"),
+        **credentials("oauth_token", f"CLAUDE_{number}_OAUTH_TOKEN"),
     )
 
 
@@ -64,6 +65,6 @@ def create_codex_agent(number: int = 1) -> CodexAgent:
         # A ChatGPT sign-in includes the account's connected apps (GitHub, Gmail, Drive, Slack).
         # Switch them off: a coding agent reaches only what its sandbox and GH_TOKEN allow.
         config={"features": {"apps": False}},
-        **credential("auth_json", f"CODEX_{number}_AUTH_JSON"),
-        **credential("access_token", f"CODEX_{number}_ACCESS_TOKEN"),
+        **credentials("auth_json", f"CODEX_{number}_AUTH_JSON"),
+        **credentials("access_token", f"CODEX_{number}_ACCESS_TOKEN"),
     )
