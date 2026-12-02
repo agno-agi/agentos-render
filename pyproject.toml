@@ -1,7 +1,7 @@
 [project]
 name = "AgentOS"
 version = "1.0.0"
-description = "AgentOS: the agent platform."
+description = "AgentOS: the enterprise agent platform."
 requires-python = ">=3.14,<4"
 readme = "README.md"
 license-files = ["LICENSE"]
@@ -14,7 +14,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-dev = ["mypy", "ruff"]
+dev = ["boto3", "mypy", "rich", "ruff", "typer"]
 
 [build-system]
 requires = ["setuptools"]

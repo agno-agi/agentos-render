@@ -92,7 +92,7 @@ It creates the runtime, image repository, checkpoint bucket, and required IAM id
 #### 1. Configure AWS
 
 You need Docker with ARM64 build support and an AWS profile that can manage
-CloudFormation, ECR, AgentCore, S3, IAM, CloudWatch Logs, and X-Ray. These provisioning
+CloudFormation, ECR, AgentCore, S3 and IAM. These provisioning
 permissions stay on your computer; the hosted API uses separate credentials.
 Prepare your Python environment. If this repository's `.venv` is already active,
 skip these commands. If another environment is active, run `deactivate` first:
@@ -122,8 +122,8 @@ Preview the account, region, and resource names:
 scripts/aws.py plan
 ```
 
-`plan` verifies your AWS identity and shows the current tracing configuration without
-changing anything. Check the account and region before continuing.
+`plan` verifies your AWS identity without changing anything. Check the account and
+region before continuing.
 
 <details>
 <summary>Optional setup settings</summary>
@@ -149,11 +149,11 @@ scripts/aws.py apply
 ```
 
 This creates two CloudFormation stacks, builds and uploads the ARM64 sandbox image,
-and waits for the runtime and endpoint to be ready. It also configures runtime trace
-delivery and enables [CloudWatch Transaction Search](https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/Enable-TransactionSearch.html)
-if needed. Transaction Search is shared by the AWS account and region; existing
-indexing settings and configured runtime trace delivery are preserved.
-Resources and telemetry incur AWS charges.
+and waits for the runtime and endpoint to be ready. It keeps the last five images and
+removes older ones. Resources incur AWS charges.
+
+A sandbox session ends after 15 idle minutes or one hour in all. The next turn starts a
+new session and restores the last checkpoint.
 
 Wait for **Sandbox resources are ready**, then keep the printed settings for the
 next steps. To retrieve them again, run `scripts/aws.py status`.
@@ -209,21 +209,6 @@ Repeat for each enabled agent. If it fails, inspect the run error and API logs;
 runtime startup errors are in CloudWatch. A healthy API alone does not prove execution.
 
 <details>
-<summary>View runtime traces</summary>
-
-After running a coding session, open **AgentCore → Observability** in the same AWS
-region and select your sandbox runtime. After first enabling Transaction Search,
-allow about 10 minutes for traces to become searchable.
-
-`scripts/aws.py status` shows whether Transaction Search is active and runtime trace
-delivery is configured. This confirms configuration, not that traces have arrived.
-Use CloudWatch for runtime logs and metrics, and AgentOS for your agent's runs.
-These AWS traces describe runtime activity; model calls and coding-tool spans need
-additional instrumentation and are not enabled by this script.
-
-</details>
-
-<details>
 <summary>Verify checkpoint recovery</summary>
 
 After the test turn finishes and its checkpoint is saved, replace the API instance
@@ -262,10 +247,7 @@ in IAM, then delete the `<DEPLOYMENT_NAME>-runtime` stack followed by
 `<DEPLOYMENT_NAME>-foundation` in CloudFormation.
 
 S3 checkpoints and ECR images are retained. Empty and delete them separately when no
-longer needed; CloudWatch logs may also remain. The runtime stack deletes trace
-resources it created. Existing external trace delivery and the shared Transaction
-Search setting and log policy are left in place because other workloads may use them.
-Retained resources and telemetry can incur charges.
+longer needed; CloudWatch logs may also remain. Retained resources can incur charges.
 
 </details>
 

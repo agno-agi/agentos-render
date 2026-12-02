@@ -1,4 +1,4 @@
-# AgentOS Render template
+# AgentOS: Agno Agent Platform
 
 This repository is the configuration of one AgentOS: which agents it serves, what Super
 Agent can use, where it stores its data and how it is deployed. People talk to one agent,
