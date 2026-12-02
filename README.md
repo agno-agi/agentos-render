@@ -4,7 +4,7 @@ AgentOS gives your company one place to build, run and manage its agents. Run co
 
 ## What's included
 
-- **Super Agent** is the agent your team talks to about the platform. Ask it to build an agent, run one you already have or hand a task to the right agent.
+- **Super Agent.** The agent your team talks to about the platform. Ask it to build an agent, run one you already have or hand a task to the right agent.
 - **CompanyOS** organizes large bodies of work into goals, projects and tasks. Your team approves tasks, tracks progress and reviews the results.
 - **Custom agents, teams and workflows** for your team or your customers. Create them in Studio, write them in Python or ask Super Agent to build them for you.
 - **Coding agents like Claude Code and Codex** take on the long tail of engineering work for your team. Run them from the AgentOS UI or an MCP client, or ask Super Agent to hand them a task.
