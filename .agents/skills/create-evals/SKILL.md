@@ -10,9 +10,9 @@ Your job is to turn what an agent promises into cases in
 case fails.
 
 A good result is a few cases that each check one thing the agent's users rely on, pass on the
-agent as it is today, and give the same verdict when run again. A case that fails because the
-agent is really wrong is a finding: say so and leave the fix to
-[improve](../improve/SKILL.md).
+agent as it is today, give the same verdict when run again, and would fail if the promise
+were broken. A case that fails because the agent is really wrong is a finding: say so and
+leave the fix to [improve](../improve/SKILL.md).
 
 ## A case
 
@@ -30,30 +30,39 @@ Case(
 )
 ```
 
-For an agent in `agents/`, import it and pass `agent=` in place of `team=`. An agent built in
-Studio has no file; load it with
-`Agent.load("<id>", db=get_postgres_db(), registry=registry, published_only=True)`.
+For an agent in `agents/`, import it and pass `agent=` in place of `team=`. What an agent
+promises is in its instructions, and in its description and quick prompts in
+`app/config.yaml`.
 
-Run one case with `python -m evals --name <case> -v`, which prints the answer, the tool calls
-and the judge's reason. `--list` shows the cases without running them. Evals need PostgreSQL
-running and the venv from [`AGENTS.md`](../../../AGENTS.md#develop); they load the app
-themselves, so the API can be stopped.
+Run one case with `python -m evals --name <case>`, which prints the answer, the tools that
+fired and the judge's reason. `--tag <tag>` runs a group and `--list` shows the cases without
+running them. Evals need PostgreSQL running and the venv from
+[`AGENTS.md`](../../../AGENTS.md#develop). They load the app themselves and do not go through
+the API.
 
 ## What is not obvious
 
-- The judge is a model that sees only the answer and your `criteria`. It cannot see files,
-  the database or tool results, so put any fact it needs into the criteria.
-- `expected_tool_calls` checks that those tools were called. It does not check that they
-  worked, and other calls are allowed.
+- The judge is a model that sees only the request, the answer and your `criteria`. It cannot
+  see files, the database or tool results, so put any fact it needs into the criteria. It
+  passes an answer that roughly fits, so write what must fail. Try a new case against the
+  broken behavior once, to see it fail.
+- `expected_tool_calls` takes function names, the ones a run prints as `tools fired`. A tool
+  that returns an error as its result still counts as called, and other calls are allowed.
 - A case is a real run. It uses the real database, spends model calls for the agent and the
-  judge, and saves its session and its result (`GET /eval-runs`). An input that could build
-  or change something says not to, as the three cases in the file do. Give a case a test
-  `user_id` when the agent has learning.
+  judge, and saves its session and its results (`GET /eval-runs`). An input that could build
+  or change something says not to, as the three cases in the file do.
+- An agent with learning remembers nothing in a case that has no `user_id`. Give each such
+  case a test user of its own; what the case saves stays there for its next run.
+- An agent built in Studio or by Super Agent has no file. It loads with
+  `Agent.load("<id>", db=get_postgres_db(), registry=registry, published_only=True)`, which
+  returns `None` on a database that does not have it, and then no case in the file loads.
+  Keep such a case out of the file unless every database the evals run on has the agent.
 - `tags=("smoke",)` puts a case in `python -m evals --tag smoke`, which people run after
   every change. Tag only cases that are quick and give the same verdict every time.
 - A case gets 180 seconds. Set `timeout_seconds` for an agent that needs longer.
-- [`evals/__main__.py`](../../../evals/__main__.py) connects Super Agent's MCP tools only.
-  Connect another agent's there before testing it.
+- [`evals/__main__.py`](../../../evals/__main__.py) connects Super Agent's MCP tools only. An
+  agent with an `MCPTools` of its own, which is what `get_web_tools()` gives when
+  `PARALLEL_API_KEY` is not set, needs it connected there.
 - A verdict that changes between runs means the criteria are vague or the behavior is not
   stable. Run a new case twice and find out which before you keep it.
 - Real conversations make the best inputs. The file is committed, so rewrite them first:
