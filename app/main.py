@@ -24,7 +24,7 @@ from workflows.merge_ready import merge_ready_instructions, merge_ready_workflow
 runtime_env = getenv("RUNTIME_ENV", "prd")
 agentos_url = getenv("AGENTOS_URL", "http://127.0.0.1:8000")
 agentos_root = Path(__file__).resolve().parent.parent
-# With a token set, Super Agent can access GitHub. Read only.
+# With github_token set, Super Agent can access GitHub. Read only.
 github_token = getenv("GITHUB_READ_TOKEN") or getenv("GH_TOKEN")
 db = get_postgres_db()
 

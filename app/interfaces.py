@@ -14,7 +14,7 @@ def mcp_auth(agentos_url: str) -> AgentOSBuiltinAuth | None:
 
 
 def attach_interfaces(agent_os: AgentOS) -> None:
-    """Publish Super Agent alongside the built-in MCP tools; optionally attach Slack."""
+    """Add Super Agent to the built-in MCP tools; optionally attach Slack."""
     manager = agent_os.manager
     if manager is None:
         raise RuntimeError("Super Agent must be configured before attaching interfaces.")
