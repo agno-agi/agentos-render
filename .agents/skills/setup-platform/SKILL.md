@@ -48,10 +48,10 @@ answer does.
 Offer these. If the person has already asked for one, go on to it.
 
 - **A first agent.** Super Agent builds one from a single request, such as "Build an agent
-  that turns meeting notes into decisions and action items." They can type it in the UI, or
-  you can send it the same way as the greeting; its answer names the new agent, which then
-  appears in `GET /agents`. That agent is saved in this platform's database. For one kept as
-  a file in this repository, use [create-agent](../create-agent/SKILL.md).
+  that turns meeting notes into decisions and action items." Have the person type it in the
+  UI: an agent belongs to the user who asked for it, and one you built over the API under a
+  test user would not be theirs to change. It is saved in this platform's database. For one
+  kept as a file in this repository, use [create-agent](../create-agent/SKILL.md).
 - **Their own repository.** `origin` still points at the public template.
   [Make this platform yours](../../../README.md#make-this-platform-yours) in the README has
   the three commands.
