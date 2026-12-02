@@ -1,4 +1,4 @@
-# AgentOS: Agno Agent Platform
+# AgentOS: The Agent Platform for Your Company
 
 This repository is the configuration of one AgentOS: which agents it serves, what Super
 Agent can use, where it stores its data and how it is deployed. People talk to one agent,
