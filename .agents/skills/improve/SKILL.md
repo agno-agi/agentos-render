@@ -38,7 +38,8 @@ you could not know without this repository:
   after.
 - The same request can pass once and fail once. Send it again before calling it a failure, and
   more than once after the fix.
-- `python -m evals --name <case> -v` prints a case's answer, tool calls and the judge's reason.
+- `python -m evals --name <case>` prints a case's answer, the tools that fired and the judge's
+  reason.
 
 ## Fix the cause
 
