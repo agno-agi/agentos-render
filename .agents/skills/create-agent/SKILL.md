@@ -59,19 +59,22 @@ meeting_notes = Agent(
 - `db=get_postgres_db()` saves its conversations, and the two history lines let a follow-up
   message see the earlier turns.
 - It has no tools because it needs none. To search and read the web, import `get_web_tools`
-  from `app.registry` and pass `tools=[*get_web_tools()]`; it works with no key. Memory of
-  each user, documents, notes and MCP servers are in the table in
-  [extend-agent](../extend-agent/SKILL.md). Say in the instructions what the agent does when
-  a tool fails.
+  from `app.registry` and pass `tools=[*get_web_tools()]`. With no key it works for light
+  use; set `PARALLEL_API_KEY` for real use, because without it the tools go through a shared
+  endpoint that rate-limits. Memory of each user, documents, notes and MCP servers are in the
+  table in [extend-agent](../extend-agent/SKILL.md). Say in the instructions what the agent
+  does when a tool fails.
 
 ## Register it
 
-In [`app/main.py`](../../../app/main.py), import it and add it to the `agents` list:
+In [`app/main.py`](../../../app/main.py), import it and add it to the `agents` list that is
+already there. Keep everything that is in the list:
 
 ```python
 from agents.meeting_notes import meeting_notes
 
 agents: list[Any] = [
+    ...,  # what is already here stays
     meeting_notes,
 ]
 ```

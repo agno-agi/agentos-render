@@ -25,7 +25,7 @@ should use, ask; otherwise choose and say what you chose.
 | Remember each user | `learning=shared_learning`, from `app.registry`, and a line in the instructions on what to save |
 | Search operator documents | `knowledge=shared_knowledge`, from `app.registry` (one object, not a list) |
 | Keep notes | Add `shared_notes.tools()` to `tools`, from `app.registry` |
-| Search and read the web | Add `*get_web_tools()` to `tools`, from `app.registry`. It works with no key. |
+| Search and read the web | Add `*get_web_tools()` to `tools`, from `app.registry`. With no key it works for light use; set `PARALLEL_API_KEY` for real use, because without it a shared endpoint rate-limits. |
 | An MCP server | `MCPTools(url=...)` in `tools`, as `get_web_tools()` does |
 | Make something available in Studio | Declare it in the `Registry(...)` in [`app/registry.py`](../../../app/registry.py) |
 | Description and quick prompts | [`app/config.yaml`](../../../app/config.yaml) |
