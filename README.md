@@ -1,49 +1,29 @@
-# AgentOS: an agent platform for your team, on your own cloud
+# AgentOS: The Agent Platform for Your Company
 
-AgentOS is an open-source agent platform that runs on your own cloud. You talk to one
-agent, **Super Agent**. It runs the others: the agents, teams and workflows you build,
-and Claude Code and Codex working as coding agents on your repositories. Ask it for an
-answer, for a new agent, or for a piece of work that it tracks until a person has
-reviewed it.
+AgentOS gives your company one place to build, run and manage its agents. Run coding agents like Claude Code and Codex, automate day-to-day work with custom agents and workflows, and build agents that serve your customers. AgentOS is open source, runs in your cloud and stores conversations and traces in your database.
 
-This repository is the server's configuration: which agents it serves, what Super Agent
-can use, where it stores its data and how it is deployed. To change your platform, change
-this repository, review the change and deploy it.
+## What's included
 
-Built with [Agno](https://github.com/agno-agi/agno), it gives you:
+- **Super Agent** is the agent your team talks to about the platform. Ask it to build an agent, run one you already have or hand a task to the right agent.
+- **Company OS** organizes large bodies of work into goals, projects and tasks. Your team approves tasks, tracks progress and reviews the results.
+- **Custom agents, teams and workflows** for your team or your customers. Create them in Studio, write them in Python or ask Super Agent to build them for you.
+- **Coding agents like Claude Code and Codex** take on the long tail of engineering work for your team. Run them from the AgentOS UI or an MCP client, or ask Super Agent to hand them a task.
+- **Everything your agents need to do their work.** Agents can draw on company knowledge, remember past conversations, learn from experience, read and write files, and use tools to work with your systems.
 
-- **Super Agent**, the one agent your team talks to: in the AgentOS UI, in Slack or
-  through MCP.
-- **Agents, teams and workflows** you build in Python, in Studio or by asking Super Agent.
-- **Coding agents**: Claude 1 (Claude Code) and Codex 1 (Codex), switched on in
-  `app/main.py`.
-- **Company**: Goals, Projects, Tasks and scheduled Routines, so work is on record and a
-  person reviews it.
-- **Your own database and roles**: conversations, memory and knowledge stay in your
-  PostgreSQL, and roles decide who can do what.
-- **An API and MCP server** to use your agents from your products, Claude and ChatGPT.
-
-The platform does not update itself. A weekly Routine checks whether this template has
-moved to a newer Agno and proposes the upgrade as a Task. A coding agent can then prepare the
-change for you to review, merge and deploy.
-
-Use the [AgentOS UI](https://os.agno.com) to chat with agents, inspect runs and traces,
-and track their work. This template runs locally with Docker and deploys to Render.
+Use the [AgentOS UI](https://os.agno.com) to chat with agents, inspect runs and traces, and track their work. This template runs locally with Docker and deploys to Render.
 
 ## Get started
 
-Give this prompt to Claude Code, Codex or another coding agent on your computer:
+Give this prompt to your coding agent:
 
 ```text
-Help me set up my agent platform and build my first agent.
+Help me set up my agent platform.
 
 Clone https://github.com/agno-agi/agentos-render into a folder called agent-platform,
 cd into it, and follow .agents/skills/setup-platform/SKILL.md.
 ```
 
-It checks Docker, helps you configure your API key, starts the platform and gets Super
-Agent answering. Your first agent is then one request to Super Agent. If you've already
-cloned the repo, ask it to run `/setup-platform`.
+It checks Docker is running, helps you configure your API key, starts the platform and tests Super Agent. If you've already cloned the repo, run the `/setup-platform` skill.
 
 ### Or run it yourself
 
