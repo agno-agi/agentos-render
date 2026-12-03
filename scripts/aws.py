@@ -464,11 +464,12 @@ Resources:
       NetworkConfiguration:
         NetworkMode: PUBLIC
       ProtocolConfiguration: HTTP
-      # A sandbox session ends after 15 idle minutes or one hour in all.
+      # A sandbox session ends after 15 idle minutes or four hours in all.
+      # MaxLifetime must not be shorter than AGENTCORE_LIFETIME_SECONDS in app/sandbox.py.
       # The next turn restores it from its last checkpoint.
       LifecycleConfiguration:
         IdleRuntimeSessionTimeout: 900
-        MaxLifetime: 3600
+        MaxLifetime: 14400
   ApplicationCaller:
     Type: AWS::IAM::User
     Properties:
