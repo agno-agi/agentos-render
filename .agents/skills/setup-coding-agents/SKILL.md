@@ -189,7 +189,8 @@ one. They are in
 
 ## On the deployed platform
 
-On Render, sandboxes run on AWS AgentCore instead of Docker, and checkpoints are kept in S3.
+On a deployed platform, sandboxes run on AWS AgentCore instead of Docker, and checkpoints are
+kept in S3.
 Do this once the platform is deployed with [deploy-platform](../deploy-platform/SKILL.md).
 Follow [AWS AgentCore sandbox](../../../docs/coding-agents.md#aws-agentcore-sandbox) in
 order:
@@ -203,9 +204,9 @@ order:
    for "Sandbox resources are ready". `scripts/aws.py status` prints the settings again later.
 4. **The API's own key.** The person creates an access key for the printed `ApplicationUser`
    in the AWS console. It never passes through you.
-5. **Render settings first, code second.** The person sets the variables in the docs' table,
-   plus each coding agent's sign-in and `GH_TOKEN`, in Render's **Environment**. Only then push
-   the `app/main.py` and `app/sandbox.py` changes: with sandboxes on and no AWS settings, the
-   API does not start.
+5. **Host settings first, code second.** The person sets the variables in the docs' table,
+   plus each coding agent's sign-in and `GH_TOKEN`, in the host's environment settings. Only
+   then push the `app/main.py` and `app/sandbox.py` changes: with sandboxes on and no AWS
+   settings, the API does not start.
 6. **Check.** Once deployed, send each coding agent the request in step 6 from the AgentOS UI,
    in a new conversation. A healthy API alone does not show that sandboxes work.

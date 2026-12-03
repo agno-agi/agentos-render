@@ -29,7 +29,7 @@ should use, ask; otherwise choose and say what you chose.
 | An MCP server | `MCPTools(url=...)` in `tools`, as `get_web_tools()` does |
 | Make something available in Studio | Declare it in the `Registry(...)` in [`app/registry.py`](../../../app/registry.py) |
 | Description and quick prompts | [`app/config.yaml`](../../../app/config.yaml) |
-| A setting or credential | `.env`, and its name in [`example.env`](../../../example.env). Production has its own, set in Render. |
+| A setting or credential | `.env`, and its name in [`example.env`](../../../example.env). Production has its own, set on your host. |
 | A new dependency | `pyproject.toml`, then `./scripts/generate_requirements.sh` and rebuild both images |
 | A Goal or a Routine | [`app/company.py`](../../../app/company.py) is read once, when the record is first created. Change a saved one in the Company page or ask Super Agent. |
 | A schedule | Ask Super Agent |
