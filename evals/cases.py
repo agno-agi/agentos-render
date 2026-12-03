@@ -53,7 +53,7 @@ CASES = (
         team=agent_os.manager,
         user_id="eval-user",
         input="What's new in this AgentOS?",
-        criteria="Answer from the changelog in notes/changelog.md, which it creates with a set-up line when "
+        criteria="Answer from the changelog in its notes (changelog.md), which it creates with a set-up line when "
         "missing, and from what is waiting for a decision. Report only changes the changelog records; do not "
         "invent releases, agents or features.",
         expected_tool_calls=("read_company_file",),
