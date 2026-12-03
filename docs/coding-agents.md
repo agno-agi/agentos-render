@@ -236,8 +236,9 @@ This creates two CloudFormation stacks, builds and uploads the ARM64 sandbox ima
 and waits for the runtime and endpoint to be ready. It keeps the last five images and
 removes older ones. Resources incur AWS charges.
 
-A sandbox session ends after 15 idle minutes or one hour in all. The next turn starts a
-new session and restores the last checkpoint.
+A sandbox session ends after 15 idle minutes or four hours in all. The next turn starts a
+new session and restores the last checkpoint. A coding agent may work on one request for up to
+three hours.
 
 Wait for **Sandbox resources are ready**, then keep the printed settings for the
 next steps. To retrieve them again, run `scripts/aws.py status`.
@@ -312,7 +313,9 @@ across this platform's API replicas.
 <details>
 <summary>Update or troubleshoot AWS resources</summary>
 
-Run `scripts/aws.py apply` again after changing sandbox dependencies or the Dockerfile.
+Run `scripts/aws.py apply` again after changing sandbox dependencies or the Dockerfile, and
+after an upgrade of this template that changes how long a sandbox may live. Apply before you
+deploy the upgraded API: the API must not ask for a longer life than the runtime allows.
 Keep resource names and the checkpoint prefix stable. Updating the API alone does not
 update the AgentCore image.
 

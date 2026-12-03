@@ -12,6 +12,12 @@ SANDBOX_ENABLED = True
 # Cloned repositories available in every sandbox. Can be empty.
 REPOSITORIES: list[Repository] = [Repository("https://github.com/agno-agi/agentos-render", branch="template-demo")]
 LOCAL_CHECKPOINTS = Path(__file__).resolve().parents[1] / "tmp" / "checkpoints"
+# How long a coding agent may work on one request, in seconds. A request that reaches it is stopped
+# and the files from that request are lost. A sandbox is stopped when its work ends, not at the limit.
+TURN_SECONDS = 3 * 60 * 60
+# How long one AgentCore sandbox may live. It covers the work, restoring the files before it and
+# saving them after it, and must not be longer than MaxLifetime in scripts/aws.py.
+AGENTCORE_LIFETIME_SECONDS = 4 * 60 * 60
 
 
 def sandbox_provider() -> Sandbox | None:
@@ -42,6 +48,7 @@ def docker_sandbox(env: Mapping[str, str] | None = None) -> DockerSandbox:
         workspace_mb=2048,
         checkpoints=FileCheckpointStore(LOCAL_CHECKPOINTS),
         env=sandbox_env(env),
+        execution_timeout=TURN_SECONDS,
     )
 
 
@@ -62,6 +69,8 @@ def agentcore_sandbox(
             region=getenv("AWS_REGION") or getenv("AWS_DEFAULT_REGION"),
         ),
         env=sandbox_env(env),
+        lifetime=AGENTCORE_LIFETIME_SECONDS,
+        execution_timeout=TURN_SECONDS,
     )
 
 
