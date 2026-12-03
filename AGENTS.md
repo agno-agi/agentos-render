@@ -155,11 +155,11 @@ not show the deploy or your real data; say so in the pull request.
 - Everything shares one database: call `get_postgres_db()` with no arguments. Create a
   knowledge base with `create_knowledge()` so it gets its own contents store.
 - Shared resources come from `app/registry.py`: `shared_knowledge` (operator documents),
-  `shared_learning` (per-user profiles and memories) and `shared_notes.tools()` (a notebook in
-  PostgreSQL). Company knowledge belongs in the CompanyOS wiki.
+  `shared_learning` (per-user profiles and memories) and `shared_notes.tools(name="notes")` (one notebook
+  in PostgreSQL, shared by everyone, which Super Agent also writes). The company's rules belong in
+  the CompanyOS wiki, in `wiki/rules.md`.
 - Documents get into `shared_knowledge` through the Knowledge page in the AgentOS UI or
-  `POST /knowledge/content`. Super Agent cannot add them: asked to, it saves a wiki page instead,
-  which agents searching shared knowledge do not find.
+  `POST /knowledge/content`. Super Agent cannot add them, and says so when asked.
 
 ## CompanyOS
 

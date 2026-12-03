@@ -17,7 +17,7 @@ from agno.tools.github import GithubTools
 # from agents.coding_agents import create_codex_agent
 from app.company import goals
 from app.interfaces import attach_interfaces, mcp_auth
-from app.registry import get_web_tools, registry, shared_knowledge, shared_learning
+from app.registry import get_web_tools, registry, shared_knowledge, shared_learning, shared_notes
 from app.settings import super_agent_model
 from db import get_postgres_db
 
@@ -42,7 +42,7 @@ agents: list[Any] = [
 # Additional instructions for Super Agent.
 # This is where you teach it how your company works.
 CHANGELOG = """\
-Keep notes/changelog.md, a short log of what changed on this AgentOS. Add one dated line
+Keep changelog.md in your notes, a short log of what changed on this AgentOS. Add one dated line
 each time something is built, changed or finished here: a new agent, an upgrade,
 a Routine that was added or paused. Keep the latest 20 lines and drop older ones.
 When the file does not exist yet, create it: one dated line that says this AgentOS was set
@@ -63,6 +63,7 @@ agent_os = AgentOS(
     manager=OSManager(
         root=agentos_root,
         model=super_agent_model(),
+        notes=shared_notes,
         learning=shared_learning,
         # A long conversation is summarized once it passes about 100,000 tokens at the start of the run.
         # A request that the model refuses as too long is summarized and sent again.

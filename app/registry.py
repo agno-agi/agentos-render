@@ -50,9 +50,12 @@ shared_learning = LearningMachine(
     user_memory=UserMemoryConfig(mode=LearningMode.AGENTIC),
 )
 
+# One notebook for Super Agent and every agent that is given it. Shared by everyone: without
+# user_scoped=False, AgentOS gives each person a notebook of their own when user isolation is on.
 shared_notes = FileSystem(
     db=get_postgres_db(),
     namespace="shared-notes",
+    user_scoped=False,
 )
 
 registry = Registry(
@@ -60,7 +63,7 @@ registry = Registry(
     tools=[
         *get_web_tools(),
         *get_github_tools(),
-        shared_notes.tools(add_instructions=True),
+        shared_notes.tools(name="notes", add_instructions=True),
         # Agents can create these files and hand them over in the chat.
         FileGenerationTools(
             enable_pdf_generation=True,
