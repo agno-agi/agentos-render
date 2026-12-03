@@ -12,6 +12,12 @@ SANDBOX_ENABLED = False
 # Cloned repositories available in every sandbox. Can be empty.
 REPOSITORIES: list[Repository] = []
 LOCAL_CHECKPOINTS = Path(__file__).resolve().parents[1] / "tmp" / "checkpoints"
+# How long a coding agent may work on one request, in seconds. A request that reaches it is stopped
+# and the files from that request are lost. A sandbox is stopped when its work ends, not at the limit.
+DOCKER_TURN_SECONDS = 60 * 60
+# AgentCore ends a sandbox after one hour (MaxLifetime in scripts/aws.py), which also has to
+# cover restoring the files before the work and saving them after it.
+AGENTCORE_TURN_SECONDS = 45 * 60
 
 
 def sandbox_provider() -> Sandbox | None:
@@ -42,6 +48,7 @@ def docker_sandbox(env: Mapping[str, str] | None = None) -> DockerSandbox:
         workspace_mb=2048,
         checkpoints=FileCheckpointStore(LOCAL_CHECKPOINTS),
         env=sandbox_env(env),
+        execution_timeout=DOCKER_TURN_SECONDS,
     )
 
 
@@ -62,6 +69,7 @@ def agentcore_sandbox(
             region=getenv("AWS_REGION") or getenv("AWS_DEFAULT_REGION"),
         ),
         env=sandbox_env(env),
+        execution_timeout=AGENTCORE_TURN_SECONDS,
     )
 
 
