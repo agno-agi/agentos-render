@@ -43,14 +43,14 @@ instance B runs it, and only Redis lets A stream B's events or stop its run.
    passing `internal_service_token` to `AgentOS` in `app/main.py`, read from a setting you
    add to your host.
 4. **The same sign-in settings.** `JWT_VERIFICATION_KEY` and `MCP_CONNECT_SECRET` must be the
-   same on every instance. On Render they are, because instances share the service's
+   same on every instance. On most hosts they are, because instances share one service's
    environment.
 5. **MCP clients.** Current clients send each request on its own, so any instance can answer.
    Older clients keep a session open and must reach the same instance every time. Either
    turn on sticky sessions for them, or set `stateless=True` on `MCPConfig` in
    [app/interfaces.py](../app/interfaces.py). Stateless mode turns off what needs a session:
    requests from the server to the client, and picking up a dropped stream.
-6. **Add the instance.** Raise `numInstances` in [render.yaml](../render.yaml). Keep
+6. **Add the instance.** Raise the number of instances in your host's settings. Keep
    instances always on, because the scheduler and the queue workers run inside them. Each
    instance opens its own database connections, so check your database plan allows them.
 

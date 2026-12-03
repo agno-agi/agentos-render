@@ -138,7 +138,7 @@ the work names, with ordinary git. For private repositories and for pushing, con
 [GitHub access](#publish-changes-to-github).
 
 Complete the backend setup below before deploying this change. Compose selects
-`SANDBOX_PROVIDER=docker`; the Render Blueprint selects `agentcore`.
+`SANDBOX_PROVIDER=docker`; the deployed platform selects `agentcore`.
 `RUNTIME_ENV` still controls JWT authorization independently.
 
 ### Local Docker sandbox
@@ -169,7 +169,7 @@ configure [GitHub access](#publish-changes-to-github).
 
 ### AWS AgentCore sandbox
 
-Your API stays on its current host (Render). AgentCore runs coding sessions, and S3 stores
+Your API stays on its current host. AgentCore runs coding sessions, and S3 stores
 their checkpoints. Run [scripts/aws.py](../scripts/aws.py) locally to set this up.
 It creates the runtime, image repository, checkpoint bucket, and required IAM identities.
 
@@ -259,11 +259,11 @@ policy instead; the runtime's execution role is a separate identity.
 
 #### 4. Connect and deploy
 
-In your API host's environment settings (**Environment** on Render), add:
+In your API host's environment settings, add:
 
 | Variable | Value |
 | --- | --- |
-| `SANDBOX_PROVIDER` | `agentcore` (already set by the Render Blueprint). |
+| `SANDBOX_PROVIDER` | `agentcore` |
 | `AWS_ACCESS_KEY_ID` | The application user's access key ID. |
 | `AWS_SECRET_ACCESS_KEY` | Its secret access key. |
 | `AWS_REGION` | The region printed by the script. |
@@ -277,8 +277,8 @@ plan credentials. Agno gives each coding agent's sandbox that coding agent's sig
 
 Confirm sandboxes are enabled in `app/sandbox.py`, and the
 coding agents are enabled in `app/main.py`. Push any code changes to your deployment
-branch, then save the environment settings and redeploy. On Render, choose
-**Save, rebuild, and deploy**. No Docker daemon or persistent API disk is needed there.
+branch, then save the environment settings and redeploy. No Docker daemon or persistent API
+disk is needed on the host.
 
 #### 5. Try a coding agent
 

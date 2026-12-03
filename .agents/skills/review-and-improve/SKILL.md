@@ -18,11 +18,11 @@ covers the documents; a mismatch that needs a code change is reported, with the 
 | --- | --- |
 | Which agents, teams and workflows the platform serves | What `AgentOS(...)` is given in [`app/main.py`](../../../app/main.py), and `GET /agents`, `/teams` and `/workflows` on the running stack at `http://localhost:8000` |
 | Descriptions and quick prompts | [`app/config.yaml`](../../../app/config.yaml) and `GET /config`. Keys under `manifest` are IDs; an entry shows only while that ID is served. |
-| Settings and their defaults | [`example.env`](../../../example.env), `compose.yaml`, `render.yaml` and the `getenv` calls in the code and `scripts/`. A coding agent's sign-in names are built from its number, and model keys and `JWT_*` are read by Agno. |
+| Settings and their defaults | [`example.env`](../../../example.env), `compose.yaml`, the deploy configuration and the `getenv` calls in the code and `scripts/`. A coding agent's sign-in names are built from its number, and model keys and `JWT_*` are read by Agno. |
 | What Studio can build with | [`app/registry.py`](../../../app/registry.py) and `GET /registry`, which answers 20 at a time (`?page=2`) and also lists what is declared in code |
 | Goals and Routines | [`app/company.py`](../../../app/company.py), and `GET /company/goals` and `/company/routines` |
-| Coding agents and sandboxes | [`agents/coding_agents.py`](../../../agents/coding_agents.py), [`app/sandbox.py`](../../../app/sandbox.py), the Docker socket mount in `compose.yaml` and `SANDBOX_PROVIDER` in `render.yaml` |
-| Local setup and deployment | `compose.yaml`, `Dockerfile` and [`render.yaml`](../../../render.yaml) |
+| Coding agents and sandboxes | [`agents/coding_agents.py`](../../../agents/coding_agents.py), [`app/sandbox.py`](../../../app/sandbox.py), the Docker socket mount in `compose.yaml` and `SANDBOX_PROVIDER` in the deploy configuration |
+| Local setup and deployment | `compose.yaml`, `Dockerfile` and the deploy configuration that [deploy-platform](../deploy-platform/SKILL.md) names |
 | Commands | Run the ones that only read. [`AGENTS.md`](../../../AGENTS.md#verification) says what each check shows and which ones spend model calls. |
 | Eval cases | [`evals/cases.py`](../../../evals/cases.py): each names an agent or team and tools that exist |
 | Links between the documents and the skills | Each resolves, anchors included |
