@@ -110,9 +110,10 @@ Treat these values like passwords. Never commit them or paste them into a chat.
 
 Two more things to know:
 
-- **`codex-1` on a ChatGPT sign-in does one piece of work at a time.** A second Task or queued run
-  waits for the first to finish. A direct request while it is working is answered with
-  "codex-1 is busy". `claude-1` is not limited.
+- **`codex-1` on a ChatGPT sign-in does one piece of work at a time.** What a second request
+  gets depends on how it is sent. A direct request, a Task and work Super Agent starts in the
+  background wait their turn, for up to 30 minutes. A request over MCP, and one Super Agent
+  passes on and waits for, is answered at once with "codex-1 is busy". `claude-1` is not limited.
 - **More coding agents.** Add `create_claude_agent(2)` or `create_codex_agent(2)` in
   `app/main.py` for `claude-2` and `codex-2`. They read `CLAUDE_2_OAUTH_TOKEN` and
   `CODEX_2_AUTH_JSON`. Give each its own sign-in; never share one between two coding agents.
@@ -143,18 +144,19 @@ Complete the backend setup below before deploying this change. Compose selects
 ### Local Docker sandbox
 
 Configure `.env` using the [local setup instructions](../README.md#or-run-it-yourself).
-The `/var/run/docker.sock` mount under `agentos-api.volumes` in `compose.yaml` must be on;
-uncomment it if it is commented out. From the repository root, build the sandbox image and start the platform:
+The `/var/run/docker.sock` mount under `agentos-api.volumes` and the `agno-sandbox` entry in
+`compose.yaml` must both be on; uncomment them if they are commented out. From the repository
+root, start the platform:
 
 ```sh
-docker build --target sandbox --load -t agno-sandbox:local .
 docker compose up -d --build
 ./scripts/mcp_check.sh
 ```
 
-The first command builds and loads the Dockerfile's `sandbox` stage. The API runs in
-Compose and starts separate containers from that image for coding sessions.
-Rebuild the sandbox image when its dependencies or Dockerfile change.
+The first command builds the API and, through the `agno-sandbox` entry, the Dockerfile's
+`sandbox` stage as `agno-sandbox:local`. The API runs in Compose and starts separate
+containers from that image for coding sessions. Run it again when dependencies or the
+Dockerfile change, so the sandbox holds the same Agno as the API.
 
 The enabled mount gives the API access to your Docker daemon through its socket. Use this for
 trusted local development; coding sandboxes receive no socket. Checkpoints persist
@@ -378,6 +380,33 @@ Try:
 Review the PR before scheduling improvement work. Without a sandbox, the deployed API
 image has no `.git` directory; ask the agent to clone the repository into a separate
 writable directory first. In a sandbox the coding agent clones what it needs.
+
+## Hand work over from your own Claude
+
+Every agent on the platform is reachable over MCP at `/mcp`, so a person can hand work to a
+coding agent from the Claude or ChatGPT they already use. One command adds the platform to
+the coding clients on your computer (Claude Code, Claude Desktop, Codex, Cursor):
+
+```sh
+uvx agno connect --url http://localhost:8000
+```
+
+For a deployed platform, the [deploy-platform](../.agents/skills/deploy-platform/SKILL.md)
+skill sets up sign-in for MCP, and the same command takes `--url <AGENTOS_URL>`.
+
+- **A quick task, a few minutes at most: ask the coding agent directly.** The call waits for
+  the whole job and returns the answer.
+- **A long task: ask Super Agent to hand it over.** "Hand this to Codex 1 in the background and
+  do not wait for it; I will ask for the result later." Super Agent answers in seconds. The
+  work runs on the platform, and the result is there when you ask for it, in the same
+  conversation or a new one. Nothing is sent to you unasked.
+- **Do not stop a direct call, or let it time out.** The work still finishes in its sandbox,
+  but its answer is not saved and its record stays "running". Use the long-task way instead.
+- **Super Agent may be waiting for a yes.** When it needs a confirmation, its answer can read
+  as if the work is done ("I'll create ..."). The result's `status` is `PAUSED`: confirm with
+  `continue_run`.
+- **A busy `codex-1` says so at once over MCP.** Ask again later, or hand the work over through
+  Super Agent, which waits its turn.
 
 ## Work on any repository
 

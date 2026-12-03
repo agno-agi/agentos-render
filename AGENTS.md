@@ -41,7 +41,7 @@ Read the matching skill in `.agents/skills/` before starting; `.claude/skills` l
 | `app/main.py` | The AgentOS: database, Super Agent, CompanyOS, queue and registered agents. Super Agent gets `GithubTools(read_only=True)` when a GitHub token is set; keep it read-only. |
 | `app/company.py` | Goal, Source and Routine declarations. |
 | `app/config.yaml` | Descriptions and quick prompts shown in the UI. |
-| `app/registry.py` | What Super Agent and Studio can give the agents they build: web search, GitHub reading, file creation, shared knowledge, learning and notes. |
+| `app/registry.py` | What Super Agent and Studio can give the agents they build: web search, GitHub reading, creating HTML, CSV, PDF and text files, shared knowledge, learning and notes. |
 | `app/settings.py` | Model factories. |
 | `app/interfaces.py` | MCP tools and OAuth; optional Slack. |
 | `app/sandbox.py` | Sandbox switch, provider, ready repositories and checkpoints. |
@@ -70,7 +70,8 @@ repository.
 In a sandbox, skip the `venv_setup.sh` line: the image already has every dependency, `ruff`, `pytest` and
 `mypy`, and a sandbox's files count toward its memory limit. Run `format.sh` and `validate.sh` directly.
 
-Python in `agents/`, `app/` and `db/` reloads when saved. `app/config.yaml` is read when the API
+Python in `agents/`, `app/` and `db/` reloads when saved. A reload ends work in progress, so do
+not save these files while a coding agent or a workflow is running. `app/config.yaml` is read when the API
 loads and saving it does not reload: run `docker compose restart agentos-api`. After editing `.env`,
 run `docker compose up -d agentos-api`; a restart does not read `.env` again.
 
@@ -79,7 +80,14 @@ To send an agent a request and read what it did:
 ```sh
 curl -sS -X POST http://localhost:8000/agents/<agent-id>/runs \
   --form-string "message=<the request>" --form-string "user_id=<a test user>" \
-  --form-string "stream=false" | jq '{status, session_id, content, tools: [.tools[]?.tool_name]}'
+  --form-string "stream=false" | jq '{status, run_id, session_id, content, tools: [.tools[]?.tool_name]}'
+```
+
+`claude-1` answers at once with `status: PENDING` and no content, and does the work in the
+background. Read the result when it is done:
+
+```sh
+curl -sS "http://localhost:8000/agents/claude-1/runs/<run_id>?session_id=<session_id>" | jq '{status, content}'
 ```
 
 Super Agent is `/teams/superagent/runs`; what its members did is under `.member_responses[].tools`.
@@ -149,6 +157,9 @@ not show the deploy or your real data; say so in the pull request.
 - Shared resources come from `app/registry.py`: `shared_knowledge` (operator documents),
   `shared_learning` (per-user profiles and memories) and `shared_notes.tools()` (a notebook in
   PostgreSQL). Company knowledge belongs in the CompanyOS wiki.
+- Documents get into `shared_knowledge` through the Knowledge page in the AgentOS UI or
+  `POST /knowledge/content`. Super Agent cannot add them: asked to, it saves a wiki page instead,
+  which agents searching shared knowledge do not find.
 
 ## CompanyOS
 
@@ -162,6 +173,9 @@ not show the deploy or your real data; say so in the pull request.
 - Leave Routine executors unset to use Agno's default. Explicit executors must be registered
   agents, teams or workflows.
 - Assign sandboxed coding Tasks explicitly to `claude-1` or `codex-1`.
+- A Task that is sent back with a change stays Ready until someone asks for it to start again,
+  or the hourly automation picks it up.
+- Super Agent cannot run a Routine on demand. `POST /company/routines/<id>/trigger` can.
 
 ## Coding agents and sandboxes
 
@@ -173,6 +187,10 @@ skill; [docs/coding-agents.md](docs/coding-agents.md) is the reference. When cha
   sign-in: `CLAUDE_1_OAUTH_TOKEN` and `CODEX_1_AUTH_JSON` (or `CODEX_1_ACCESS_TOKEN`) put them on plans; with none
   set they use `ANTHROPIC_API_KEY` and `OPENAI_API_KEY`, which is a supported choice. A coding agent on
   a plan must never be given the API key. `codex-1` on a plan runs one piece of work at a time.
+- A sandbox runs the Agno its image was built with. The `agno-sandbox` entry in `compose.yaml`
+  rebuilds that image with the API on `docker compose up -d --build`; keep it on when sandboxes
+  are on. An old image fails with errors that look like bugs in `agents/coding_agents.py`, such
+  as an unexpected keyword argument.
 - Without a sandbox they run in the project root on the API host. With `SANDBOX_ENABLED = True`
   in `app/sandbox.py` each conversation or Task gets a sandbox of its own. It starts empty and
   the coding agent clones what the work names with git. `REPOSITORIES` lists repositories to

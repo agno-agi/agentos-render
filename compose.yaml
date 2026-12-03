@@ -51,6 +51,18 @@ services:
     networks:
       - agentos
 
+  # Uncomment to use docker sandboxes (see: docs/coding-agents.md).
+  # Builds the sandbox image for the coding agents.
+  # It does not start a service.
+  # agno-sandbox:
+  #   build:
+  #     context: .
+  #     dockerfile: Dockerfile
+  #     target: sandbox
+  #   image: agno-sandbox:local
+  #   entrypoint: ["true"]
+  #   restart: "no"
+
 networks:
   agentos:
 
