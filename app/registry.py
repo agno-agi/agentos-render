@@ -64,12 +64,12 @@ registry = Registry(
         # Agents can create these files and hand them over in the chat.
         FileGenerationTools(
             enable_pdf_generation=True,
-            enable_docx_generation=True,
-            enable_html_generation=True,
             enable_csv_generation=True,
-            enable_json_generation=True,
             enable_txt_generation=True,
+            enable_json_generation=True,
             enable_code_generation=True,
+            enable_html_generation=True,
+            enable_docx_generation=False,
         ),
     ],
     models=[default_model()],

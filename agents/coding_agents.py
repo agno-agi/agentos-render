@@ -41,7 +41,15 @@ def create_claude_agent(number: int = 1) -> ClaudeAgent:
         cwd=cwd,
         sandbox=sandbox,
         repositories=REPOSITORIES,
-        system_prompt={"type": "preset", "preset": "claude_code"},
+        system_prompt={
+            "type": "preset",
+            "preset": "claude_code",
+            # Claude Code is not called again when a background command ends, so the results are lost.
+            # Without this, long work goes to the background and the run ends with "I'll report when it's done".
+            "append": (
+                "Run every command in the foreground and wait for it to finish. Do not start background commands."
+            ),
+        },
         permission_mode="auto",
         **credentials("oauth_token", f"CLAUDE_{number}_OAUTH_TOKEN"),
     )

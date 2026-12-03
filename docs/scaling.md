@@ -56,8 +56,9 @@ instance B runs it, and only Redis lets A stream B's events or stop its run.
 
 ## What recovery covers
 
-- **The queue in PostgreSQL.** Work that was waiting or running when an instance stopped is
-  picked up again. A run that is tried again can repeat an action outside the platform, such
+- **The queue in PostgreSQL.** Work that was waiting in the queue when an instance stopped is
+  picked up again. Work that was already running may end with a message that the server
+  stopped or restarted: ask for it again. A run that is tried again can repeat an action outside the platform, such
   as sending a message twice.
 - **Checkpoints in S3.** A coding agent's files and its coding session come back from the last
   checkpoint. Running processes and unsaved changes do not, and a checkpoint cannot undo a

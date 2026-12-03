@@ -77,7 +77,7 @@ agent_os = AgentOS(
         root=agentos_root,
         model=super_agent_model(),
         learning=shared_learning,
-        # A long conversation is summarized once it passes 100,000 tokens.
+        # A long conversation is summarized once it passes about 100,000 tokens at the start of the run.
         # A request that the model refuses as too long is summarized and sent again.
         compaction=Compaction(compact_at_tokens=100_000, on_context_overflow=True),
         tools=[GithubTools(access_token=github_token, read_only=True)] if github_token else [],

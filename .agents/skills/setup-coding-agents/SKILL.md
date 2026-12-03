@@ -116,20 +116,17 @@ choose it knowingly.
 2. In [`compose.yaml`](../../../compose.yaml), uncomment the
    `/var/run/docker.sock:/var/run/docker.sock` line. The API uses it to start sandboxes; the
    sandboxes themselves never get it.
-3. Build the sandbox image. The first build takes several minutes:
-
-   ```sh
-   docker build --target sandbox --load -t agno-sandbox:local .
-   ```
-
-4. Start the platform again: `docker compose up -d --build`, then wait for `/health`.
+3. In the same file, uncomment the `agno-sandbox` entry. It builds the image sandboxes start
+   from, `agno-sandbox:local`, and starts no service.
+4. Start the platform again: `docker compose up -d --build`, then wait for `/health`. It
+   builds the API and the sandbox image; the first build takes several minutes.
 
 A sandbox starts empty, and the coding agent clones what the work names. `REPOSITORIES` lists
 repositories to have cloned and ready in every sandbox. Suggest the person's main repository,
 or leave it empty. It does not limit what a coding agent can clone; the GitHub token does.
 
-Rebuild the sandbox image after an Agno upgrade or a Dockerfile change. It keeps the Agno it
-was built with.
+`docker compose up -d --build` rebuilds the sandbox image with the API, so both hold the same
+Agno after an upgrade or a Dockerfile change.
 
 ## 5. GitHub access
 
@@ -152,13 +149,17 @@ Send each coding agent you turned on this request, with the command in
 > Create sandbox-check.txt containing "The sandbox is working", then read it back. Do not
 > commit or push anything.
 
-The first run starts a sandbox and takes a minute or more. Check that `status` is
-`COMPLETED` and the answer reads the file back. If it fails:
+The first run starts a sandbox and takes a minute or more. `codex-1` waits and answers with
+`status: COMPLETED`. `claude-1` answers at once with `status: PENDING` and no content: read
+its result with the second command in the same section of `AGENTS.md`, and ask again until
+it is `COMPLETED`. Either way, check that the answer reads the file back. If it fails:
 
 - A sign-in error means the setting in `.env` is wrong, expired or empty. A coding agent with
   a plan sign-in never falls back to the API key; make a new sign-in the same way.
-- An error about the image means step 4.3 did not finish. One about the Docker socket means
-  the line in `compose.yaml` is still commented out.
+- An "unexpected keyword argument" error means the sandbox image is older than the API
+  image: the `agno-sandbox` entry in `compose.yaml` is off. Do steps 4.3 and 4.4.
+- Another error about the image means step 4.4 did not finish. One about the Docker socket
+  means the line in `compose.yaml` is still commented out.
 - For anything else, read `docker compose logs agentos-api`.
 
 With `GH_TOKEN` set, offer one real task on a repository the person names, and ask first,
@@ -171,15 +172,20 @@ because it pushes a branch:
 
 The coding agents are now reachable over MCP, so the person can hand work to them from the
 Claude or ChatGPT they already use. Locally, MCP has no sign-in unless `MCP_CONNECT_SECRET`
-is set. For Claude Code:
+is set. One command adds the platform to the coding clients on this computer (Claude Code,
+Claude Desktop, Codex, Cursor):
 
 ```sh
-claude mcp add --transport http agentos http://localhost:8000/mcp
+uvx agno connect --url http://localhost:8000
 ```
 
 Then, in a new Claude Code session: "Ask claude-1 on AgentOS to review the open pull
 requests in YOUR-ORG/YOUR-REPO." For the deployed platform, deploy-platform sets up
-`MCP_CONNECT_SECRET` and the client connects to `<AGENTOS_URL>/mcp`.
+`MCP_CONNECT_SECRET` and the same command takes `--url <AGENTOS_URL>`.
+
+Tell the person there are two ways to hand work over, one for a quick task and one for a long
+one. They are in
+[Hand work over from your own Claude](../../../docs/coding-agents.md#hand-work-over-from-your-own-claude).
 
 ## On the deployed platform
 
