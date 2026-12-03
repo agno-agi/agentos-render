@@ -24,7 +24,7 @@ from db import create_knowledge, get_postgres_db
 def get_web_tools() -> list[ParallelTools | MCPTools]:
     if getenv("PARALLEL_API_KEY"):
         return [ParallelTools()]
-    # Without a key, Parallel's free hosted search. It is rate limited: set PARALLEL_API_KEY for real use.
+    # Without a key use Parallel's free MCP. Set PARALLEL_API_KEY for real use.
     return [
         MCPTools(
             url="https://mcp.parallel.ai/mcp",
@@ -41,20 +41,20 @@ def get_github_tools() -> list[GithubTools]:
     return [GithubTools(access_token=token, read_only=True)] if token else []
 
 
-shared_knowledge = create_knowledge(name="shared-knowledge", table_name="shared_knowledge")
+shared_knowledge = create_knowledge(name="knowledge", table_name="shared_knowledge")
 
 shared_learning = LearningMachine(
     db=get_postgres_db(),
-    name="shared-learning",
+    name="learnings",
     user_profile=UserProfileConfig(mode=LearningMode.AGENTIC),
     user_memory=UserMemoryConfig(mode=LearningMode.AGENTIC),
 )
 
-# One notebook for Super Agent and every agent that is given it. Shared by everyone: without
-# user_scoped=False, AgentOS gives each person a notebook of their own when user isolation is on.
+# Shared notes for Super Agent and other agents. Shared by everyone: without user_scoped=False
+# AgentOS gives each person a notebook of their own when user isolation is on.
 shared_notes = FileSystem(
     db=get_postgres_db(),
-    namespace="shared-notes",
+    namespace="notes",
     user_scoped=False,
 )
 
