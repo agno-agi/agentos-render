@@ -38,7 +38,7 @@ Read the matching skill in `.agents/skills/` before starting; `.claude/skills` l
 
 | Path | What it holds |
 | --- | --- |
-| `app/main.py` | The AgentOS: database, Super Agent, CompanyOS, queue and registered agents. Super Agent gets `GithubTools(read_only=True)` when a GitHub token is set; keep it read-only. |
+| `app/main.py` | The AgentOS: database, Super Agent, CompanyOS, queue and registered agents. Super Agent's own tools are listed there: web search, and `GithubTools(read_only=True)` when a GitHub token is set; keep it read-only. |
 | `app/company.py` | Goal, Source and Routine declarations. |
 | `app/config.yaml` | Descriptions and quick prompts shown in the UI. |
 | `app/registry.py` | What Super Agent and Studio can give the agents they build: web search, GitHub reading, creating HTML, CSV, PDF and text files, shared knowledge, learning and notes. |

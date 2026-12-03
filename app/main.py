@@ -17,7 +17,7 @@ from agno.tools.github import GithubTools
 # from agents.coding_agents import create_codex_agent
 from app.company import goals
 from app.interfaces import attach_interfaces, mcp_auth
-from app.registry import registry, shared_knowledge, shared_learning
+from app.registry import get_web_tools, registry, shared_knowledge, shared_learning
 from app.settings import super_agent_model
 from db import get_postgres_db
 
@@ -67,7 +67,12 @@ agent_os = AgentOS(
         # A long conversation is summarized once it passes about 100,000 tokens at the start of the run.
         # A request that the model refuses as too long is summarized and sent again.
         compaction=Compaction(compact_at_tokens=100_000, on_context_overflow=True),
-        tools=[GithubTools(access_token=github_token, read_only=True)] if github_token else [],
+        # The tools Super Agent uses itself: web search, and GitHub reading when a token is set.
+        # Add your own here.
+        tools=[
+            *get_web_tools(),
+            *([GithubTools(access_token=github_token, read_only=True)] if github_token else []),
+        ],
         instructions=CHANGELOG,
     ),
     company=CompanyConfig(
