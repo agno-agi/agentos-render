@@ -81,6 +81,8 @@ agent_os = AgentOS(
     ),
     queue=QueueConfig(durable=True, db=db),
     knowledge=[shared_knowledge],
+    # Lists the shared notes on the File System page, with or without a file in them.
+    filesystem=[shared_notes],
     agents=agents,
     registry=registry,
     config=str(agentos_root / "app" / "config.yaml"),
