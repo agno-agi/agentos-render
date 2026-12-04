@@ -54,8 +54,16 @@ agent_os = AgentOS(
     # Platform components
     agents=agents,
     registry=registry,
-    knowledge=[shared_knowledge],
     filesystem=[shared_notes],
+    knowledge=[shared_knowledge],
+    # Platform configuration
+    db=db,
+    mcp=True,
+    tracing=True,
+    scheduler=True,
+    queue=QueueConfig(durable=True, db=db),
+    scheduler_base_url=agentos_url,
+    config=str(agentos_root / "app" / "config.yaml"),
     # Super Agent
     manager=OSManager(
         model=super_agent_model(),
@@ -65,9 +73,9 @@ agent_os = AgentOS(
             *get_web_tools(),
             *([GithubTools(access_token=github_token, read_only=True)] if github_token else []),
         ],
+        root=agentos_root,
         notes=shared_notes,
         learning=shared_learning,
-        root=agentos_root,
         # A long conversation is summarized if it's over 100,000 tokens at the start of the run.
         # A request that the model refuses as too long is summarized and sent again.
         compaction=Compaction(compact_at_tokens=100_000, on_context_overflow=True),
@@ -79,17 +87,9 @@ agent_os = AgentOS(
     ),
     # Who can use the platform
     user_isolation=True,
+    mcp_auth=mcp_auth(agentos_url),
     user_directory=UserDirectory(default_role=member),
     authorization=Authorization(roles=[member, platform]) if runtime_env != "dev" else False,
-    mcp_auth=mcp_auth(agentos_url),
-    # Platform configuration
-    db=db,
-    queue=QueueConfig(durable=True, db=db),
-    scheduler=True,
-    scheduler_base_url=agentos_url,
-    mcp=True,
-    tracing=True,
-    config=str(agentos_root / "app" / "config.yaml"),
 )
 attach_interfaces(agent_os)
 app = agent_os.get_app()
