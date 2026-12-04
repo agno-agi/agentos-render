@@ -64,41 +64,45 @@ super_agent_instructions = "\n\n".join(
 )
 
 agent_os = AgentOS(
-    db=db,
-    mcp=True,
-    tracing=True,
-    scheduler=True,
-    user_isolation=True,
-    user_directory=UserDirectory(default_role=member),
-    scheduler_base_url=agentos_url,
-    mcp_auth=mcp_auth(agentos_url),
-    authorization=Authorization(roles=[member, platform]) if runtime_env != "dev" else False,
+    # Platform components
+    agents=agents,
+    workflows=workflows or None,
+    registry=registry,
+    knowledge=[shared_knowledge],
+    filesystem=[shared_notes],
+    # Super Agent
     manager=OSManager(
-        root=agentos_root,
         model=super_agent_model(),
-        notes=shared_notes,
-        learning=shared_learning,
-        # A long conversation is summarized once it passes about 100,000 tokens at the start of the run.
-        # A request that the model refuses as too long is summarized and sent again.
-        compaction=Compaction(compact_at_tokens=100_000, on_context_overflow=True),
+        instructions=super_agent_instructions,
         # The tools Super Agent can use itself: web search, and GitHub tools when a token is set.
         tools=[
             *get_web_tools(),
             *([GithubTools(access_token=github_token, read_only=True)] if github_token else []),
         ],
-        instructions=super_agent_instructions,
+        notes=shared_notes,
+        learning=shared_learning,
+        root=agentos_root,
+        # A long conversation is summarized if it's over 100,000 tokens at the start of the run.
+        # A request that the model refuses as too long is summarized and sent again.
+        compaction=Compaction(compact_at_tokens=100_000, on_context_overflow=True),
     ),
+    # CompanyOS
     company=CompanyConfig(
         goals=goals,
         model=super_agent_model(),
     ),
+    # Who can use the platform
+    user_isolation=True,
+    user_directory=UserDirectory(default_role=member),
+    authorization=Authorization(roles=[member, platform]) if runtime_env != "dev" else False,
+    mcp_auth=mcp_auth(agentos_url),
+    # Platform configuration
+    db=db,
     queue=QueueConfig(durable=True, db=db),
-    knowledge=[shared_knowledge],
-    # Lists the shared notes on the File System page, with or without a file in them.
-    filesystem=[shared_notes],
-    agents=agents,
-    workflows=workflows or None,
-    registry=registry,
+    scheduler=True,
+    scheduler_base_url=agentos_url,
+    mcp=True,
+    tracing=True,
     config=str(agentos_root / "app" / "config.yaml"),
 )
 attach_interfaces(agent_os)
