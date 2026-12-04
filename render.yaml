@@ -1,4 +1,4 @@
-# AgentOS on Render. See README.md for deployment and authentication setup.
+# AgentOS on Render. The deploy-platform skill covers deployment and sign-in.
 
 projects:
   - name: AgentOS
@@ -47,6 +47,7 @@ projects:
 
         databases:
           - name: agentos-db
+            ipAllowList: []  # Internal connections only.
             region: virginia
             plan: basic-256mb
             postgresMajorVersion: "18"

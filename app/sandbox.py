@@ -1,4 +1,4 @@
-"""Optional Docker and AgentCore sandboxes."""
+"""Sandboxes for coding agents."""
 
 from collections.abc import Mapping
 from os import getenv
@@ -9,9 +9,15 @@ from agno.sandbox.checkpoint import FileCheckpointStore
 from agno.sandbox.docker import DockerSandbox
 
 SANDBOX_ENABLED = False
-# Set your repository and branch before enabling sandboxes.
-REPOSITORY: Repository | None = None
+# Cloned repositories available in every sandbox. Can be empty.
+REPOSITORIES: list[Repository] = []
 LOCAL_CHECKPOINTS = Path(__file__).resolve().parents[1] / "tmp" / "checkpoints"
+# How long a coding agent may work on one request, in seconds. A request that reaches it is stopped
+# and the files from that request are lost. A sandbox is stopped when its work ends, not at the limit.
+TURN_SECONDS = 3 * 60 * 60
+# How long one AgentCore sandbox may live. It covers the work, restoring the files before it and
+# saving them after it, and must not be longer than MaxLifetime in scripts/aws.py.
+AGENTCORE_LIFETIME_SECONDS = 4 * 60 * 60
 
 
 def sandbox_provider() -> Sandbox | None:
@@ -42,6 +48,7 @@ def docker_sandbox(env: Mapping[str, str] | None = None) -> DockerSandbox:
         workspace_mb=2048,
         checkpoints=FileCheckpointStore(LOCAL_CHECKPOINTS),
         env=sandbox_env(env),
+        execution_timeout=TURN_SECONDS,
     )
 
 
@@ -62,6 +69,8 @@ def agentcore_sandbox(
             region=getenv("AWS_REGION") or getenv("AWS_DEFAULT_REGION"),
         ),
         env=sandbox_env(env),
+        lifetime=AGENTCORE_LIFETIME_SECONDS,
+        execution_timeout=TURN_SECONDS,
     )
 
 
@@ -77,7 +86,4 @@ def sandbox_env(overrides: Mapping[str, str] | None = None) -> dict[str, str]:
     )
     values = {name: value for name in names if (value := getenv(name))}
     values.update(overrides or {})
-
-    if values.get("GH_TOKEN") and not values.get("GITHUB_READ_TOKEN"):
-        values["GITHUB_READ_TOKEN"] = values["GH_TOKEN"]
     return values
