@@ -13,13 +13,13 @@ from agno.os import AgentOS, CompanyConfig, OSManager
 from agno.os.authz import PLATFORM, READ, RUN, Authorization, Role, UserDirectory
 from agno.tools.github import GithubTools
 
-# from agents.coding_agents import create_claude_agent
-# from agents.coding_agents import create_codex_agent
+from agents.coding_agents import create_claude_agent, create_codex_agent
 from app.company import goals
 from app.interfaces import attach_interfaces, mcp_auth
 from app.registry import get_web_tools, registry, shared_knowledge, shared_learning, shared_notes
 from app.settings import super_agent_model
 from db import get_postgres_db
+from workflows.merge_ready import merge_ready_instructions, merge_ready_workflows
 
 runtime_env = getenv("RUNTIME_ENV", "prd")
 agentos_url = getenv("AGENTOS_URL", "http://127.0.0.1:8000")
@@ -35,9 +35,12 @@ member = Role("member", scopes=[*READ, *RUN])
 platform = Role("platform", scopes=[*READ, *RUN, *PLATFORM])
 
 agents: list[Any] = [
-    # create_claude_agent(),
-    # create_codex_agent(),
+    create_claude_agent(),
+    create_codex_agent(),
 ]
+
+# "PR to merge-ready": registered when both coding agents above are enabled and run in sandboxes.
+workflows = merge_ready_workflows(agents)
 
 # Additional instructions for Super Agent.
 # This is where you teach it how your company works.
@@ -50,9 +53,20 @@ up, with the agents, Goals and Routines it starts with. When asked what is new o
 changed, read that file and also check what is waiting for a decision, then answer from both.
 """
 
+super_agent_instructions = "\n\n".join(
+    text
+    for text in [
+        CHANGELOG,
+        # What Super Agent is told about the merge-ready workflow, when it is registered.
+        merge_ready_instructions(workflows),
+    ]
+    if text
+)
+
 agent_os = AgentOS(
     # Platform components
     agents=agents,
+    workflows=workflows or None,
     registry=registry,
     filesystem=[shared_notes],
     knowledge=[shared_knowledge],
@@ -67,7 +81,7 @@ agent_os = AgentOS(
     # Super Agent
     manager=OSManager(
         model=super_agent_model(),
-        instructions=CHANGELOG,
+        instructions=super_agent_instructions,
         # The tools Super Agent can use itself: web search, and GitHub tools when a token is set.
         tools=[
             *get_web_tools(),

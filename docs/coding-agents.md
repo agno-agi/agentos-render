@@ -429,6 +429,25 @@ REPOSITORIES = [Repository("https://github.com/YOUR-ORG/YOUR-REPO", branch="main
 The list saves the coding agent a step. It does not limit what the coding agent may clone:
 the GitHub token does, so scope the token to the repositories you mean.
 
+## Get a pull request to merge-ready
+
+With both coding agents enabled and running in [sandboxes](#sandboxes-and-checkpoints),
+the platform has a workflow, **PR to merge-ready**. Ask Super Agent:
+
+> Get this PR to merge-ready: https://github.com/YOUR-ORG/YOUR-REPO/pull/123
+
+It runs in the background and Super Agent reports when it is done. Each round, `claude-1`
+and `codex-1` review the pull request at the same time without seeing each other's
+review. A triage agent keeps only the real problems a user would hit and drops nitpicks.
+If nothing is kept, the pull request is merge-ready. Otherwise `claude-1` fixes the kept
+points in its sandbox and the next round reviews the result. It stops after three rounds.
+
+The report gives the result first, then what triage kept and dropped in each round and
+why, the fix as a diff, and both reviews in full. The coding agents are told never to push or
+comment, so the fix stays in the sandbox: apply the diff to the branch yourself. It works
+on a pull request of any repository the GitHub token reaches. The steps are
+in `workflows/merge_ready.py`; change them there.
+
 ## Scaling
 
 When you need multiple API instances, follow the [scaling guide](scaling.md) for

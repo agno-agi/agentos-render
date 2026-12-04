@@ -8,9 +8,9 @@ from agno.sandbox import Repository, Sandbox
 from agno.sandbox.checkpoint import FileCheckpointStore
 from agno.sandbox.docker import DockerSandbox
 
-SANDBOX_ENABLED = False
+SANDBOX_ENABLED = True
 # Cloned repositories available in every sandbox. Can be empty.
-REPOSITORIES: list[Repository] = []
+REPOSITORIES: list[Repository] = [Repository("https://github.com/agno-agi/agentos-render", branch="template-demo")]
 LOCAL_CHECKPOINTS = Path(__file__).resolve().parents[1] / "tmp" / "checkpoints"
 # How long a coding agent may work on one request, in seconds. A request that reaches it is stopped
 # and the files from that request are lost. A sandbox is stopped when its work ends, not at the limit.
