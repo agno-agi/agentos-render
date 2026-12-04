@@ -403,11 +403,10 @@ skill sets up sign-in for MCP, and the same command takes `--url <AGENTOS_URL>`.
   do not wait for it; I will ask for the result later." Super Agent answers in seconds. The
   work runs on the platform, and the result is there when you ask for it, in the same
   conversation or a new one. Nothing is sent to you unasked.
-- **Do not stop a direct call, or let it time out.** The work still finishes in its sandbox,
-  but its answer is not saved and its record stays "running". Use the long-task way instead.
-- **Super Agent may be waiting for a yes.** When it needs a confirmation, its answer can read
-  as if the work is done ("I'll create ..."). The result's `status` is `PAUSED`: confirm with
-  `continue_run`.
+- **A call that is cut short does not lose the work.** If your client times out or you stop a
+  direct call, the run goes on and is saved. Find it with `get_sessions` and `get_session_runs`.
+- **Super Agent may be waiting for a yes.** When it needs a confirmation, its answer opens by
+  saying the run is paused and what it is waiting for. Confirm with `continue_run`.
 - **A busy `codex-1` says so at once over MCP.** Ask again later, or hand the work over through
   Super Agent, which waits its turn.
 

@@ -94,6 +94,8 @@ agent_os = AgentOS(
     ),
     queue=QueueConfig(durable=True, db=db),
     knowledge=[shared_knowledge],
+    # Lists the shared notes on the File System page, with or without a file in them.
+    filesystem=[shared_notes],
     agents=agents,
     workflows=workflows or None,
     registry=registry,
