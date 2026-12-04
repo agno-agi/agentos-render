@@ -174,8 +174,9 @@ not show the deploy or your real data; say so in the pull request.
 - Leave Routine executors unset to use Agno's default. Explicit executors must be registered
   agents, teams or workflows.
 - Assign sandboxed coding Tasks explicitly to `claude-1` or `codex-1`.
-- A Task that is sent back with a change stays Ready until someone asks for it to start again,
-  or the hourly automation picks it up.
+- When a person sends a Task back with a change, Super Agent starts it again at once. When they
+  say to hold it, it stays Ready until someone asks for it to start, or the hourly automation
+  picks it up.
 - Super Agent cannot run a Routine on demand. `POST /company/routines/<id>/trigger` can.
 
 ## Coding agents and sandboxes
