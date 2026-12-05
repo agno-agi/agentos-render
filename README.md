@@ -74,6 +74,22 @@ git push -u origin HEAD
 
 Your code now lives in your repository. The template stays available as `upstream`, so you can pull its updates later.
 
+## Update an existing maintenance Routine
+
+The template seeds Routine instructions once. In **Company → AgentOS maintenance → agentos-maintenance**,
+edit **Instructions**. Replace the paragraph that compares the installed and upstream versions
+with the text below. Keep your other instructions and Routine settings, then save.
+
+```text
+Read this repository's pyproject.toml from the local repository Source to find the installed
+Agno version. Read the target version from the upstream pyproject.toml Source. If the
+target is equal to or older than the installed version, propose nothing. If it is newer,
+submit one Task against the upstream pyproject.toml Source with
+proposal_key="upgrade-agno-<target-version>" (for example, "upgrade-agno-3.3.2").
+Use only the target version in that key, regardless of the date, installed version,
+Task title or evidence hash.
+```
+
 ## Local development
 
 Install [uv](https://docs.astral.sh/uv/), then create and activate a virtual environment

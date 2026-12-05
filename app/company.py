@@ -16,10 +16,15 @@ UPSTREAM_PIN = "https://raw.githubusercontent.com/agno-agi/agentos-render/main/p
 MAINTENANCE = f"""\
 Check whether the upstream template for this AgentOS is on a newer Agno version.
 
-Compare the Agno version pinned in this repository's pyproject.toml with the one pinned
-in upstream's pyproject.toml. If upstream's is not newer, stop: propose nothing.
+Read this repository's pyproject.toml from the local repository Source to find the installed
+Agno version. Read the target version from the upstream pyproject.toml Source. If the
+target is equal to or older than the installed version, propose nothing. If it is newer,
+submit one Task against the upstream pyproject.toml Source with
+proposal_key="upgrade-agno-<target-version>" (for example, "upgrade-agno-3.3.2").
+Use only the target version in that key, regardless of the date, installed version,
+Task title or evidence hash.
 
-If it is newer, propose one Task, "Upgrade to Agno <version>", with this brief:
+Title the proposed Task "Upgrade to Agno <target-version>" and give it this brief:
 clone {UPSTREAM}, list what changed since this repository's Agno version, take the
 changes that are useful, and open a pull request that mentions the updates, what was
 left out and why. Follow "Upgrading Agno" in AGENTS.md. This work changes a repository,
