@@ -37,7 +37,7 @@ def get_web_tools() -> list[ParallelTools | MCPTools]:
 
 def get_github_tools() -> list[GithubTools]:
     # With a token set, agents can read GitHub: repositories, issues and pull requests. Read only.
-    token = getenv("GITHUB_READ_TOKEN") or getenv("GH_TOKEN")
+    token = getenv("GH_TOKEN")
     return [GithubTools(access_token=token, read_only=True)] if token else []
 
 

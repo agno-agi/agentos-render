@@ -362,8 +362,9 @@ The template forwards the token to coding sandboxes and configures Git to authen
 through `gh`. The same token clones private repositories. No interactive GitHub login
 is needed.
 
-Super Agent reads GitHub with `GITHUB_READ_TOKEN`, or with this token when that is not
-set. On a private repository, reading CI results may need a classic token with `repo` or
+Super Agent uses `GH_TOKEN` with read-only GitHub tools. If your deployment only set
+the old read token, rename that secret to `GH_TOKEN`. On a private repository,
+reading CI results may need a classic token with `repo` or
 a GitHub App; Super Agent says so when it could not read the checks.
 
 Commits default to `AgentOS <agentos@localhost>`. To use your own identity, set

@@ -78,7 +78,6 @@ def sandbox_env(overrides: Mapping[str, str] | None = None) -> dict[str, str]:
     """Pass GitHub access and commit identity to coding sessions."""
     names = (
         "GH_TOKEN",
-        "GITHUB_READ_TOKEN",
         "GIT_AUTHOR_NAME",
         "GIT_AUTHOR_EMAIL",
         "GIT_COMMITTER_NAME",

@@ -42,7 +42,7 @@ Read, and tell the person in two or three lines what you found:
 - Which sign-ins are set, by name only:
 
   ```sh
-  grep -oE '^(CLAUDE_[0-9]+_OAUTH_TOKEN|CODEX_[0-9]+_(AUTH_JSON|ACCESS_TOKEN)|ANTHROPIC_API_KEY|GH_TOKEN|GITHUB_READ_TOKEN)=.' .env | cut -d= -f1
+  grep -oE '^(CLAUDE_[0-9]+_OAUTH_TOKEN|CODEX_[0-9]+_(AUTH_JSON|ACCESS_TOKEN)|ANTHROPIC_API_KEY|GH_TOKEN)=.' .env | cut -d= -f1
   ```
 
 Then ask which coding agents they want (`claude-1`, `codex-1` or both) and how each signs

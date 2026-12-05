@@ -101,9 +101,9 @@ NEVER_PUBLISH = (
 
 
 def github(path: str, accept: str) -> str:
-    """Read from the GitHub API on the API host. A private repository needs GITHUB_READ_TOKEN or GH_TOKEN."""
+    """Read from the GitHub API on the API host. A private repository needs GH_TOKEN."""
     headers = {"Accept": accept, "User-Agent": "agentos"}
-    token = getenv("GITHUB_READ_TOKEN") or getenv("GH_TOKEN")
+    token = getenv("GH_TOKEN")
     if token:
         headers["Authorization"] = "Bearer " + token
     with urlopen(Request("https://api.github.com" + path, headers=headers), timeout=30) as response:
@@ -128,7 +128,7 @@ def read_pull_request(step_input: StepInput, run_context: RunContext) -> StepOut
         diff = github(path, "application/vnd.github.v3.diff")
     except OSError as error:
         return StepOutput(
-            content=f"Could not read {match.group(0)} from GitHub: {error}. A private repository needs GITHUB_READ_TOKEN or GH_TOKEN.",
+            content=f"Could not read {match.group(0)} from GitHub: {error}. A private repository needs GH_TOKEN.",
             success=False,
             stop=True,
         )
