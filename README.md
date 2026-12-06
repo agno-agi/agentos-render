@@ -47,6 +47,15 @@ Once [localhost:8000/docs](http://localhost:8000/docs) loads:
 2. Choose **Connect OS**, select a local connection, and enter `http://localhost:8000`.
 3. Open **Super Agent** and tell it what you're working on.
 
+### Connect Slack
+
+Follow the [Slack interface setup](https://docs.agno.com/agent-platform/connect-slack).
+Set `SLACK_BOT_TOKEN` and `SLACK_SIGNING_SECRET` on the API, and set
+`AGENTOS_PROACTIVE_CHANNEL` to the reporting channel's ID or name. Invite the bot to
+that channel. Everyone in it can read the Goal decisions Super Agent posts there,
+including details of Tasks they may not be able to open in AgentOS. To act on a post,
+reply in its thread and mention the bot.
+
 ## Skills
 
 This codebase comes with skills that teach your coding agent how to work on your platform, from setting it up to deploying it. Ask it to run the one you need:
@@ -76,19 +85,32 @@ Your code now lives in your repository. The template stays available as `upstrea
 
 ## Update an existing maintenance Routine
 
-The template seeds Routine instructions once. In **Company → AgentOS maintenance → agentos-maintenance**,
-edit **Instructions**. Replace the paragraph that compares the installed and upstream versions
-with the text below. Keep your other instructions and Routine settings, then save.
+The template saves Routine instructions on first creation. Before the next scheduled run,
+open **Company → AgentOS maintenance → agentos-maintenance**. Compare its saved instructions
+with the current `MAINTENANCE` text. From the updated checkout with dependencies installed, run
 
-```text
-Read this repository's pyproject.toml from the local repository Source to find the installed
-Agno version. Read the target version from the upstream pyproject.toml Source. If the
-target is equal to or older than the installed version, propose nothing. If it is newer,
-submit one Task against the upstream pyproject.toml Source with
-proposal_key="upgrade-agno-<target-version>" (for example, "upgrade-agno-3.3.2").
-Use only the target version in that key, regardless of the date, installed version,
-Task title or evidence hash.
+```sh
+python -c 'from app.company import MAINTENANCE; print(MAINTENANCE, end="")'
 ```
+
+If the saved instructions are stale, edit **Instructions** on that same Routine as a user
+authorized to edit it and run Mini Agent. Use the printed text, preserving any intentional
+deployment-specific instructions. Save and reopen the Routine. Verify the Git SHA comparison
+rule and `upgrade-agno-<target-version>` key against the upstream template Source, then check
+the Goal is active, the Routine is enabled for Monday at 09:00 UTC and auto-accept is off.
+
+To check through the authenticated API, list `GET /company/routines?goal_id=this-agentos`
+and take the `id` of the row with `routine_name` equal to `agentos-maintenance`.
+Read `GET /company/routines/<id>`. The saved instructions are in `payload.message`
+after the Goal prefix. To update them, send `PATCH /company/routines/<id>` with only
+`{"instructions": "<full instruction text>"}`, then repeat the GET to verify the save.
+
+The Goal includes Agno's package manifest at this template's pinned commit. If the upstream
+template also uses a Git pin, check the Goal has a website Source for that exact SHA at
+`https://raw.githubusercontent.com/agno-agi/agno/<full-sha>/libs/agno/pyproject.toml`
+and add it if missing. This supplies the package version. Proposals always use the existing
+upstream template Source. When evidence is missing the Routine records the reason in
+the Goal's `status.md` and skips the proposal.
 
 ## Local development
 
@@ -118,6 +140,5 @@ python -m evals --tag smoke
 - [Build your first agent](https://docs.agno.com/agent-platform/first-agent)
 - [Run coding agents](https://docs.agno.com/agent-platform/coding-agents)
 - [Organize work with CompanyOS](https://docs.agno.com/agent-platform/company-os)
-- [Connect Slack](https://docs.agno.com/agent-platform/connect-slack)
 - [Deploy to Render](https://docs.agno.com/agent-platform/deploy-render)
 - [Scale the platform](https://docs.agno.com/agent-platform/scaling)
