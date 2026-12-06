@@ -195,7 +195,7 @@ Do this once the platform is deployed with [deploy-platform](../deploy-platform/
 Follow [AWS AgentCore sandbox](../../../docs/coding-agents.md#aws-agentcore-sandbox) in
 order:
 
-1. **AWS profile.** Activate `.venv` (`./scripts/venv_setup.sh` if it is missing). Add
+1. **AWS profile.** Activate `.venv` (`./scripts/setup_venv.sh` if it is missing). Add
    `AWS_PROFILE` and `AWS_REGION` to `.env`. For SSO the person runs
    `aws sso login --profile <profile>` in their own terminal.
 2. **Plan.** Run `scripts/aws.py plan` and show the person the account, region and resource

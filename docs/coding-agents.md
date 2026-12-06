@@ -182,7 +182,7 @@ Prepare your Python environment. If this repository's `.venv` is already active,
 skip these commands. If another environment is active, run `deactivate` first:
 
 ```sh
-./scripts/venv_setup.sh
+./scripts/setup_venv.sh
 source .venv/bin/activate
 ```
 
