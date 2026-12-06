@@ -64,6 +64,7 @@ agent_os = AgentOS(
     # Super Agent
     manager=OSManager(
         model=super_agent_model(),
+        proactive=True,
         instructions=CHANGELOG,
         # The tools Super Agent can use itself: web search, and GitHub tools when a token is set.
         tools=[*get_web_tools(), *get_github_tools()],
