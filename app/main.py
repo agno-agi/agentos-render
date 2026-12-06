@@ -11,21 +11,18 @@ from agno.compaction import Compaction
 from agno.job_queue import QueueConfig
 from agno.os import AgentOS, CompanyConfig, OSManager
 from agno.os.authz import PLATFORM, READ, RUN, Authorization, Role, UserDirectory
-from agno.tools.github import GithubTools
 
 # from agents.coding_agents import create_claude_agent
 # from agents.coding_agents import create_codex_agent
 from app.company import goals
 from app.interfaces import attach_interfaces, mcp_auth
-from app.registry import get_web_tools, registry, shared_knowledge, shared_learning, shared_notes
+from app.registry import get_github_tools, get_web_tools, registry, shared_knowledge, shared_learning, shared_notes
 from app.settings import super_agent_model
 from db import get_postgres_db
 
 runtime_env = getenv("RUNTIME_ENV", "prd")
 agentos_url = getenv("AGENTOS_URL", "http://127.0.0.1:8000")
 agentos_root = Path(__file__).resolve().parent.parent
-# With github_token set, Super Agent can access GitHub. Read only.
-github_token = getenv("GITHUB_READ_TOKEN") or getenv("GH_TOKEN")
 db = get_postgres_db()
 
 # Every user gets the member role with read and run permissions.
@@ -69,10 +66,7 @@ agent_os = AgentOS(
         model=super_agent_model(),
         instructions=CHANGELOG,
         # The tools Super Agent can use itself: web search, and GitHub tools when a token is set.
-        tools=[
-            *get_web_tools(),
-            *([GithubTools(access_token=github_token, read_only=True)] if github_token else []),
-        ],
+        tools=[*get_web_tools(), *get_github_tools()],
         root=agentos_root,
         notes=shared_notes,
         learning=shared_learning,
