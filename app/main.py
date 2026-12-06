@@ -44,10 +44,15 @@ agent_os = AgentOS(
     queue=QueueConfig(durable=True, db=db),
     scheduler_base_url=agentos_url,
     config=str(agentos_root / "app" / "config.yaml"),
+    # Platform access
+    user_isolation=True,
+    mcp_auth=AgentOSAuth.from_env() if runtime_env != "dev" else None,
+    user_directory=user_directory,
+    authorization=authorization if runtime_env != "dev" else False,
     # Super Agent
     manager=OSManager(
-        model=super_agent_model(),
         proactive=True,
+        model=super_agent_model(),
         # The tools Super Agent can use itself: web search, and GitHub tools when a token is set.
         tools=[*get_web_tools(), *get_github_tools()],
         root=agentos_root,
@@ -62,11 +67,6 @@ agent_os = AgentOS(
         goals=goals,
         model=super_agent_model(),
     ),
-    # Who can use the platform
-    user_isolation=True,
-    mcp_auth=AgentOSAuth.from_env() if runtime_env != "dev" else None,
-    user_directory=user_directory,
-    authorization=authorization if runtime_env != "dev" else False,
 )
 attach_interfaces(agent_os)
 app = agent_os.get_app()
