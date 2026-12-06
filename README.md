@@ -105,12 +105,10 @@ Read `GET /company/routines/<id>`. The saved instructions are in `payload.messag
 after the Goal prefix. To update them, send `PATCH /company/routines/<id>` with only
 `{"instructions": "<full instruction text>"}`, then repeat the GET to verify the save.
 
-The Goal includes Agno's package manifest at this template's pinned commit. If the upstream
-template also uses a Git pin, check the Goal has a website Source for that exact SHA at
-`https://raw.githubusercontent.com/agno-agi/agno/<full-sha>/libs/agno/pyproject.toml`
-and add it if missing. This supplies the package version. Proposals always use the existing
-upstream template Source. When evidence is missing the Routine records the reason in
-the Goal's `status.md` and skips the proposal.
+The Routine compares the Agno release pins in the two templates' `pyproject.toml` files.
+When testing a Git pin, give the Goal Agno's package manifest at that exact commit as a
+website Source. Update the temporary Source alongside the test pin. If either version
+cannot be verified, the Routine records why in `status.md` and skips the proposal.
 
 ## Local development
 
