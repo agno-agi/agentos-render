@@ -42,9 +42,8 @@ instance B runs it, and only Redis lets A stream B's events or stop its run.
    scheduled call that reaches another instance is refused. Set one for all of them by
    passing `internal_service_token` to `AgentOS` in `app/main.py`, read from a setting you
    add to your host.
-4. **The same sign-in settings.** `JWT_VERIFICATION_KEY` and `MCP_CONNECT_SECRET` must be the
-   same on every instance. On most hosts they are, because instances share one service's
-   environment.
+4. **The same sign-in settings.** Use the same public `AGENTOS_URL`, JWT verification keys and
+   AgentOS database on every instance. If you set `AGENTOS_MCP_SIGNING_KEY`, share its value too.
 5. **MCP clients.** Current clients send each request on its own, so any instance can answer.
    Older clients keep a session open and must reach the same instance every time. Either
    turn on sticky sessions for them, or set `stateless=True` on `MCPConfig` in

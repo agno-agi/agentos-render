@@ -67,9 +67,10 @@ In the Render service's **Environment**, the person sets:
 Then **Save, rebuild, and deploy**. Secrets go into Render by the person's hand, never
 through you. Leave settings that already work as they are.
 
-For Claude and ChatGPT to connect over MCP, also set `MCP_CONNECT_SECRET` to a long random
-value; the client connects to `<AGENTOS_URL>/mcp` and the person enters the secret on the
-consent page. Coding clients use `uvx agno connect --url <AGENTOS_URL>`.
+To connect Claude or ChatGPT, add `<AGENTOS_URL>/mcp` in the client, sign in with Agno
+and approve the connection. Use the same public origin registered in the AgentOS UI.
+Coding clients can use `uvx agno connect --url <AGENTOS_URL>`. People who previously
+connected with a shared secret will need to reconnect and sign in.
 
 ## 5. Check it
 

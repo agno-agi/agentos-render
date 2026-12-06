@@ -87,12 +87,15 @@ goals = [
         id="agno-issue-triage",
         name="Agno issue triage",
         objective=(
-            "Find Agno issues that need a fix or a decision from a maintainer. "
-            "Read the GitHub issue or Slack thread and propose a Task when you can say what should happen next. "
-            "Before proposing, check open and completed Tasks for the same issue, "
-            "and look for a PR that already addresses it. "
-            "Treat a Common Room alert and the GitHub issue it links to as one report. "
-            "If you propose a Task from Slack, cite the thread and include the issue URL when available."
+            "Bring maintainers the one or two Agno issues most worth acting on today. "
+            "Read GitHub issues and Slack threads, then rank candidates across Sources by user impact and urgency. "
+            "Prioritize release blockers, regressions blocking users, and maintainer decisions holding up a fix. "
+            "Leave routine feature requests in GitHub. Propose nothing when nothing needs action today. "
+            "Propose at most two new Tasks per UTC day for this Goal, counting proposals from earlier runs today. "
+            "For each, cite the evidence, explain who is affected and why it matters now, and name the next action. "
+            "Check existing and completed Tasks and any PR already addressing the issue. "
+            "Treat a Common Room alert and its linked GitHub issue as one report. "
+            "For Slack reports, cite the thread and the issue URL when available."
         ),
         sources=[
             Source(
@@ -106,7 +109,7 @@ goals = [
             Routine(
                 name="agno-issue-intake",
                 template="intake",
-                cron="0 * * * *",
+                cron="0 8 * * *",
                 enabled=True,
                 auto_accept=False,
                 service_account=routine_worker,

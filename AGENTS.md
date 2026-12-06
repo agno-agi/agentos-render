@@ -31,7 +31,6 @@ Read the matching skill in `.agents/skills/` before starting; `.claude/skills` l
 | Make a named change to an agent, or add something Studio can use | [extend-agent](.agents/skills/extend-agent/SKILL.md) |
 | Write eval cases | [create-evals](.agents/skills/create-evals/SKILL.md) |
 | Find where an agent lets its users down and fix the cause | [improve](.agents/skills/improve/SKILL.md) |
-| Check the repository does what its documents say | [review-and-improve](.agents/skills/review-and-improve/SKILL.md) |
 | Deploy to Render or change what is deployed | [deploy-platform](.agents/skills/deploy-platform/SKILL.md) |
 
 ## Layout
@@ -43,7 +42,7 @@ Read the matching skill in `.agents/skills/` before starting; `.claude/skills` l
 | `app/config.yaml` | Descriptions and quick prompts shown in the UI. |
 | `app/registry.py` | What Super Agent and Studio can give the agents they build: web search, GitHub reading, creating HTML, CSV, PDF and text files, shared knowledge, learning and notes. |
 | `app/settings.py` | Model factories. |
-| `app/interfaces.py` | MCP tools and OAuth; optional Slack. |
+| `app/interfaces.py` | MCP tools and optional Slack. Production MCP sign-in is configured in `app/main.py`. |
 | `app/sandbox.py` | Sandbox switch, provider, ready repositories and checkpoints. |
 | `agents/` | Agents declared in code, including the Claude and Codex coding agents. |
 | `workflows/` | Workflows declared in code. `merge_ready.py` is "PR to merge-ready", registered only when both coding agents are enabled and sandboxed. Files here do not reload when saved: run `docker compose restart agentos-api`. |
