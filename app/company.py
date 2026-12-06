@@ -80,4 +80,35 @@ goals = [
             ),
         ],
     ),
+    Goal(
+        id="agno-issue-triage",
+        name="Agno product triage",
+        objective=(
+            "Find a concrete next step for reproducible bugs, recurring feedback with examples, or release decisions. "
+            "Read the full Slack thread or GitHub issue body. Skip vague suggestions and sentiment alone. "
+            "Check this Goal's Tasks across all statuses for the GitHub issue URL or the same problem and next step. "
+            "A Common Room repost supports the original report. Leave an existing Task alone. "
+            "If the card is the first actionable report, cite its Slack permalink as evidence and include "
+            "the linked GitHub issue URL in the brief so later reports can be matched."
+        ),
+        sources=[
+            Source(
+                type="github",
+                reference="agno-agi/agno",
+                config={"kinds": ["issues"], "state": "open", "labels": ["bug"], "days": 2},
+            ),
+            Source(type="slack", reference="#bugs"),
+            Source(type="slack", reference="#feedback"),
+            Source(type="slack", reference="#alert-social-listening"),
+        ],
+        routines=[
+            Routine(
+                name="agno-product-intake",
+                template="intake",
+                cron="0 * * * *",
+                enabled=True,
+                auto_accept=False,
+            ),
+        ],
+    ),
 ]
