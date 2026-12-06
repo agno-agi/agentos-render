@@ -3,8 +3,6 @@ CompanyOS
 =========
 """
 
-import re
-import tomllib
 from pathlib import Path
 
 from agno.company import Goal, Routine, Source
@@ -13,20 +11,6 @@ ROOT = Path(__file__).resolve().parents[1]
 # The upstream template for this AgentOS.
 UPSTREAM = "https://github.com/agno-agi/agentos-render"
 UPSTREAM_PIN = "https://raw.githubusercontent.com/agno-agi/agentos-render/main/pyproject.toml"
-
-
-def agno_version_sources() -> list[Source]:
-    """Let the Routine read the package version at this template's exact Agno commit."""
-    with (ROOT / "pyproject.toml").open("rb") as manifest:
-        dependencies = tomllib.load(manifest)["project"]["dependencies"]
-    for dependency in dependencies:
-        pin = re.search(
-            r"git\+https://github\.com/agno-agi/agno\.git@([0-9a-f]{40})#subdirectory=libs/agno$", dependency
-        )
-        if pin:
-            url = f"https://raw.githubusercontent.com/agno-agi/agno/{pin[1]}/libs/agno/pyproject.toml"
-            return [Source(type="website", reference=url)]
-    return []
 
 
 # These instructions are saved when the Routine is first created.
@@ -66,7 +50,12 @@ goals = [
         sources=[
             Source(type="website", reference=UPSTREAM_PIN),
             Source(type="git", reference=str(ROOT)),
-            *agno_version_sources(),
+            # Temporary Git pin for testing. Drop this Source when pyproject.toml pins a release.
+            Source(
+                type="website",
+                reference="https://raw.githubusercontent.com/agno-agi/agno/"
+                "741001f87c719fb5469b522fffc16c81895592cf/libs/agno/pyproject.toml",
+            ),
         ],
         routines=[
             # This routine runs on Agno's default routine executor: `miniagent`.
