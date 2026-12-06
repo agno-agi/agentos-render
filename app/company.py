@@ -10,6 +10,8 @@ from pathlib import Path
 from agno.company import Goal, Routine, Source
 from packaging.requirements import Requirement
 
+from app.auth import routine_worker
+
 ROOT = Path(__file__).resolve().parents[1]
 # The upstream template for this AgentOS.
 UPSTREAM = "https://github.com/agno-agi/agentos-render"
@@ -82,6 +84,7 @@ goals = [
             Routine(
                 enabled=True,
                 auto_accept=False,
+                service_account=routine_worker,
                 # Mondays at 9am UTC.
                 cron="0 9 * * 1",
                 instructions=MAINTENANCE,
@@ -116,6 +119,7 @@ goals = [
                 cron="0 * * * *",
                 enabled=True,
                 auto_accept=False,
+                service_account=routine_worker,
             ),
         ],
     ),

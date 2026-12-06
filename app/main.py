@@ -10,9 +10,9 @@ from typing import Any
 from agno.compaction import Compaction
 from agno.job_queue import QueueConfig
 from agno.os import AgentOS, CompanyConfig, OSManager
-from agno.os.authz import PLATFORM, READ, RUN, Authorization, Role, UserDirectory
 
 from agents.coding_agents import create_claude_agent, create_codex_agent
+from app.auth import authorization, user_directory
 from app.company import goals
 from app.interfaces import attach_interfaces, mcp_auth
 from app.registry import get_github_tools, get_web_tools, registry, shared_knowledge, shared_learning, shared_notes
@@ -24,12 +24,6 @@ runtime_env = getenv("RUNTIME_ENV", "prd")
 agentos_url = getenv("AGENTOS_URL", "http://127.0.0.1:8000")
 agentos_root = Path(__file__).resolve().parent.parent
 db = get_postgres_db()
-
-# Every user gets the member role with read and run permissions.
-# Super Agent requires privileged permissions.
-# Give a user the platform role (in user management) to give them Super Agent access.
-member = Role("member", scopes=[*READ, *RUN])
-platform = Role("platform", scopes=[*READ, *RUN, *PLATFORM])
 
 agents: list[Any] = [
     create_claude_agent(),
@@ -97,8 +91,8 @@ agent_os = AgentOS(
     # Who can use the platform
     user_isolation=True,
     mcp_auth=mcp_auth(agentos_url),
-    user_directory=UserDirectory(default_role=member),
-    authorization=Authorization(roles=[member, platform]) if runtime_env != "dev" else False,
+    user_directory=user_directory,
+    authorization=authorization if runtime_env != "dev" else False,
 )
 attach_interfaces(agent_os)
 app = agent_os.get_app()
