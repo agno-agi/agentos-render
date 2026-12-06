@@ -116,7 +116,7 @@ Install [uv](https://docs.astral.sh/uv/), then create and activate a virtual env
 from the repository root.
 
 ```sh
-./scripts/venv_setup.sh
+./scripts/setup_venv.sh
 source .venv/bin/activate
 ```
 

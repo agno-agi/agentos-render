@@ -59,16 +59,16 @@ Run commands from the repository root.
 ```sh
 cp example.env .env            # only if .env is missing; set OPENAI_API_KEY
 docker compose up -d --build   # API on http://localhost:8000, no JWT in development
-./scripts/venv_setup.sh && source .venv/bin/activate
+./scripts/setup_venv.sh && source .venv/bin/activate
 ./scripts/format.sh
 ./scripts/validate.sh          # ruff and mypy; CI runs the same script
 ```
 
-Whenever `requirements.txt` changes, `deactivate` and run `./scripts/venv_setup.sh` again. A venv
+Whenever `requirements.txt` changes, `deactivate` and run `./scripts/setup_venv.sh` again. A venv
 behind the pinned Agno fails `validate.sh` and the evals with errors that look like bugs in this
 repository.
 
-In a sandbox, skip the `venv_setup.sh` line: the image already has every dependency, `ruff`, `pytest` and
+In a sandbox, skip the `setup_venv.sh` line: the image already has every dependency, `ruff`, `pytest` and
 `mypy`, and a sandbox's files count toward its memory limit. Run `format.sh` and `validate.sh` directly.
 
 Python in `agents/`, `app/` and `db/` reloads when saved. A reload ends work in progress, so do
