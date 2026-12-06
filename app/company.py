@@ -49,28 +49,19 @@ def maintenance_sources(manifest: Path) -> list[Source]:
 MAINTENANCE = f"""\
 Check whether the upstream template for this AgentOS is on a newer Agno version.
 
-Read the Agno dependency in this repository's pyproject.toml from the local Source and in
-the upstream template's pyproject.toml from its website Source. An exact release pin (==)
-gives the package version. For a Git SHA, read [project].version in agno-agi/agno's
-libs/agno/pyproject.toml at that exact commit from a configured Source. A different SHA
-alone does not establish a newer version. If either pin lacks comparable version evidence,
-write the date, the pins and what could not be resolved to the Goal's status.md, then stop.
+Compare the Agno pins in the local and upstream pyproject.toml files using Python package
+version ordering (PEP 440). For a Git pin, use the package version only if a configured
+Source provides Agno's manifest at that exact commit. Record the date, both pins and the
+evidence in status.md. Stop if either version is unknown or the upstream version is equal or older.
 
-Compare the package versions using Python package version ordering (PEP 440). Record
-the date, both versions and their evidence in status.md. If the target is equal or older,
-stop. Only for a newer target, use intake_goal_source on the upstream template's
-pyproject.toml Source with its evidence link and content hash. Submit one Task with
-proposal_key="upgrade-agno-<target-version>" (for example, "upgrade-agno-3.3.2").
-Use that same Source and version key on every run, even if the date, installed pin,
-title, wording or evidence hash changes.
+For a newer release, propose one Task titled "Upgrade to Agno <target-version>". Call
+intake_goal_source with the upstream template Source, its evidence link and content hash.
+Always use proposal_key="upgrade-agno-<target-version>" for that release, including on later scans.
 
-Title the proposed Task "Upgrade to Agno <target-version>" and give it this brief:
-use {UPSTREAM} on main as the upstream reference. Apply the relevant changes in
-this deployment's repository and open a pull request against its deployed branch
-(agno-agi/agentos-render, base template-demo). Explain what changed and why.
-Follow "Upgrading Agno" in AGENTS.md and assign the work to a coding agent.
-
-Propose nothing else.
+In the Task brief, ask a coding agent to compare {UPSTREAM} with this deployment,
+apply the relevant updates and open a PR against this deployment's repository and branch
+(agno-agi/agentos-render, base template-demo).
+Follow "Upgrading Agno" in AGENTS.md and explain which changes were included and why.
 """
 
 goals = [
