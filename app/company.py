@@ -54,7 +54,7 @@ goals = [
             Source(
                 type="website",
                 reference="https://raw.githubusercontent.com/agno-agi/agno/"
-                "741001f87c719fb5469b522fffc16c81895592cf/libs/agno/pyproject.toml",
+                "6ccd8965cd68a9ff962d03d205121250960178ef/libs/agno/pyproject.toml",
             ),
         ],
         routines=[
