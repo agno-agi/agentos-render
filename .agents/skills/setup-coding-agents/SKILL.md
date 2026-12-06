@@ -65,29 +65,11 @@ They approve it in the browser and get a token starting `sk-ant-oat01-`. Open `.
 their editor (`code .env`, `cursor .env`, or `open -t .env` on a Mac) and ask them to paste it
 into `CLAUDE_1_OAUTH_TOKEN`. A terminal editor opened from your shell hangs the session.
 
-**`codex-1` on a ChatGPT plan.** The person runs this in their own terminal and signs in
-in the browser with the account whose plan Codex should use:
-
-```sh
-mkdir -p ~/.codex-1
-printf 'cli_auth_credentials_store = "file"\n' > ~/.codex-1/config.toml
-CODEX_HOME=~/.codex-1 codex login
-```
-
-When they say it is done, write the sign-in into `.env` without printing it, then delete the
-folder:
-
-```sh
-python3 - <<'EOF'
-import json, pathlib
-auth = json.dumps(json.loads((pathlib.Path.home() / ".codex-1" / "auth.json").read_text()), separators=(",", ":"))
-env = pathlib.Path(".env")
-lines = [line for line in env.read_text().splitlines() if not line.startswith("CODEX_1_AUTH_JSON=")]
-env.write_text("\n".join([*lines, f"CODEX_1_AUTH_JSON='{auth}'"]) + "\n")
-print("CODEX_1_AUTH_JSON is set.")
-EOF
-rm -rf ~/.codex-1
-```
+**`codex-1` on a ChatGPT plan.** Have the person follow the
+[dedicated sign-in steps](../../../docs/coding-agents.md#sign-a-coding-agent-in-a-plan-or-an-api-key)
+in their own terminal. They create a new temporary folder, sign in, and copy the one-line
+credential into `CODEX_1_AUTH_JSON` in their editor. Once they have saved it, they can
+delete that temporary folder. Verify only that the setting is present.
 
 On a ChatGPT sign-in, `codex-1` does one piece of work at a time. On ChatGPT Enterprise, a
 Codex access token in `CODEX_1_ACCESS_TOKEN` has no such limit; set that or
@@ -171,8 +153,7 @@ because it pushes a branch:
 ## 7. From the person's own Claude
 
 The coding agents are now reachable over MCP, so the person can hand work to them from the
-Claude or ChatGPT they already use. Locally, MCP has no sign-in unless `MCP_CONNECT_SECRET`
-is set. One command adds the platform to the coding clients on this computer (Claude Code,
+Claude or ChatGPT they already use. Local Compose runs MCP in development mode without sign-in. One command adds the platform to the coding clients on this computer (Claude Code,
 Claude Desktop, Codex, Cursor):
 
 ```sh
@@ -180,8 +161,8 @@ uvx agno connect --url http://localhost:8000
 ```
 
 Then, in a new Claude Code session: "Ask claude-1 on AgentOS to review the open pull
-requests in YOUR-ORG/YOUR-REPO." For the deployed platform, deploy-platform sets up
-`MCP_CONNECT_SECRET` and the same command takes `--url <AGENTOS_URL>`.
+requests in YOUR-ORG/YOUR-REPO." For the deployed platform, use the same command with
+`--url <AGENTOS_URL>` and sign in with Agno.
 
 Tell the person there are two ways to hand work over, one for a quick task and one for a long
 one. They are in

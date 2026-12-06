@@ -9,13 +9,13 @@ from typing import Any
 
 from agno.compaction import Compaction
 from agno.job_queue import QueueConfig
-from agno.os import AgentOS, CompanyConfig, OSManager
+from agno.os import AgentOS, AgentOSAuth, CompanyConfig, OSManager
 
 # from agents.coding_agents import create_claude_agent
 # from agents.coding_agents import create_codex_agent
 from app.auth import authorization, user_directory
 from app.company import goals
-from app.interfaces import attach_interfaces, mcp_auth
+from app.interfaces import attach_interfaces
 from app.registry import get_github_tools, get_web_tools, registry, shared_knowledge, shared_learning, shared_notes
 from app.settings import super_agent_model
 from db import get_postgres_db
@@ -76,7 +76,7 @@ agent_os = AgentOS(
     ),
     # Who can use the platform
     user_isolation=True,
-    mcp_auth=mcp_auth(agentos_url),
+    mcp_auth=AgentOSAuth.from_env() if runtime_env != "dev" else None,
     user_directory=user_directory,
     authorization=authorization if runtime_env != "dev" else False,
 )

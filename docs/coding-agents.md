@@ -83,18 +83,18 @@ installed, make a sign-in that only this coding agent will use, in a folder of i
 so it is not the sign-in on your laptop:
 
 ```sh
-mkdir -p ~/.codex-1
-printf 'cli_auth_credentials_store = "file"\n' > ~/.codex-1/config.toml
-CODEX_HOME=~/.codex-1 codex login
+codex_login_dir=$(mktemp -d) &&
+  printf 'cli_auth_credentials_store = "file"\n' > "$codex_login_dir/config.toml" &&
+  CODEX_HOME="$codex_login_dir" codex login &&
+  jq -ce . "$codex_login_dir/auth.json" > "$codex_login_dir/sign-in.json"
 ```
 
-Sign in with the account whose ChatGPT plan the coding agent should use. Put the contents of
-`~/.codex-1/auth.json` into `CODEX_1_AUTH_JSON`, on one line. In `.env`, wrap it in
-single quotes. Then delete `~/.codex-1`, and do not use that sign-in anywhere else:
-Codex replaces the tokens in it as it works, and the copy that is left behind stops
-working. The platform keeps the current copy, encrypted, in its database, so the setting
-only has to be right once. If `codex-1` ever fails to sign in, make a new sign-in the
-same way and replace the setting.
+Open `sign-in.json` from that temporary folder in your editor. Copy the single line into
+`CODEX_1_AUTH_JSON` in your secret settings. In a local `.env`, wrap the value in single
+quotes. After saving it, remove the temporary folder in the same terminal with
+`rm -r -- "${codex_login_dir:?}"`. Use that sign-in only for this coding agent. Codex
+refreshes its tokens as it works, and the platform keeps the current copy encrypted in
+its database. If the agent needs a fresh sign-in, repeat these steps with a new folder.
 
 **`codex-1` on ChatGPT Enterprise: `CODEX_1_ACCESS_TOKEN`.** A ChatGPT Enterprise
 workspace can issue Codex access tokens. If yours does, use one instead of the sign-in:

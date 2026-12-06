@@ -68,7 +68,6 @@ This codebase comes with skills that teach your coding agent how to work on your
 | Change an agent: new tools, new behavior or a bug fix | [/extend-agent](.agents/skills/extend-agent/SKILL.md) |
 | Write evals to test an agent | [/create-evals](.agents/skills/create-evals/SKILL.md) |
 | Find out why an agent falls short and fix it | [/improve](.agents/skills/improve/SKILL.md) |
-| Check the docs still match the code | [/review-and-improve](.agents/skills/review-and-improve/SKILL.md) |
 | Deploy to Render | [/deploy-platform](.agents/skills/deploy-platform/SKILL.md) |
 
 ## Make this platform yours
@@ -82,33 +81,6 @@ git push -u origin HEAD
 ```
 
 Your code now lives in your repository. The template stays available as `upstream`, so you can pull its updates later.
-
-## Update an existing maintenance Routine
-
-The template saves Routine instructions on first creation. Before the next scheduled run,
-open **Company → AgentOS maintenance → agentos-maintenance**. Compare its saved instructions
-with the current `MAINTENANCE` text. From the updated checkout with dependencies installed, run
-
-```sh
-python -c 'from app.company import MAINTENANCE; print(MAINTENANCE, end="")'
-```
-
-If the saved instructions are stale, edit **Instructions** on that same Routine as a user
-authorized to edit it and run Mini Agent. Use the printed text, preserving any intentional
-deployment-specific instructions. Save and reopen the Routine. Verify the Git SHA comparison
-rule and `upgrade-agno-<target-version>` key against the upstream template Source, then check
-the Goal is active, the Routine is enabled for Monday at 09:00 UTC and auto-accept is off.
-
-To check through the authenticated API, list `GET /company/routines?goal_id=this-agentos`
-and take the `id` of the row with `routine_name` equal to `agentos-maintenance`.
-Read `GET /company/routines/<id>`. The saved instructions are in `payload.message`
-after the Goal prefix. To update them, send `PATCH /company/routines/<id>` with only
-`{"instructions": "<full instruction text>"}`, then repeat the GET to verify the save.
-
-The Routine compares the Agno release pins in the two templates' `pyproject.toml` files.
-When testing a Git pin, give the Goal Agno's package manifest at that exact commit as a
-website Source. Update the temporary Source alongside the test pin. If either version
-cannot be verified, the Routine records why in `status.md` and skips the proposal.
 
 ## Local development
 
