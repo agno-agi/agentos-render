@@ -3,14 +3,43 @@ CompanyOS
 =========
 """
 
+import re
+import tomllib
 from pathlib import Path
 
 from agno.company import Goal, Routine, Source
+from packaging.requirements import Requirement
 
 ROOT = Path(__file__).resolve().parents[1]
 # The upstream template for this AgentOS.
 UPSTREAM = "https://github.com/agno-agi/agentos-render"
 UPSTREAM_PIN = "https://raw.githubusercontent.com/agno-agi/agentos-render/main/pyproject.toml"
+
+
+def maintenance_sources(manifest: Path) -> list[Source]:
+    sources = [
+        Source(type="website", reference=UPSTREAM_PIN),
+        Source(type="git", reference=str(manifest)),
+    ]
+    with manifest.open("rb") as file:
+        dependencies = tomllib.load(file)["project"]["dependencies"]
+
+    for dependency in dependencies:
+        requirement = Requirement(dependency)
+        if requirement.name.lower() != "agno" or not requirement.url:
+            continue
+        # A release pin gives its own version. For a Git pin, read the version at that commit.
+        match = re.fullmatch(
+            r"git\+https://github\.com/agno-agi/agno(?:\.git)?@([0-9a-fA-F]{40})(?:#.*)?", requirement.url
+        )
+        if match:
+            sources.append(
+                Source(
+                    type="website",
+                    reference=f"https://raw.githubusercontent.com/agno-agi/agno/{match[1]}/libs/agno/pyproject.toml",
+                )
+            )
+    return sources
 
 
 # These instructions are saved when the Routine is first created.
@@ -34,10 +63,10 @@ Use that same Source and version key on every run, even if the date, installed p
 title, wording or evidence hash changes.
 
 Title the proposed Task "Upgrade to Agno <target-version>" and give it this brief:
-clone {UPSTREAM}, list what changed since this repository's Agno version, take the
-changes that are useful, and open a pull request that mentions the updates, what was
-left out and why. Follow "Upgrading Agno" in AGENTS.md. This work changes a repository,
-so it needs a coding agent.
+use {UPSTREAM} on main as the upstream reference. Apply the relevant changes in
+this deployment's repository and open a pull request against its deployed branch
+(agno-agi/agentos-render, base template-demo). Explain what changed and why.
+Follow "Upgrading Agno" in AGENTS.md and assign the work to a coding agent.
 
 Propose nothing else.
 """
@@ -46,17 +75,8 @@ goals = [
     Goal(
         id="this-agentos",
         name="AgentOS maintenance",
-        objective="Keep this AgentOS up to date with its upstream template.",
-        sources=[
-            Source(type="website", reference=UPSTREAM_PIN),
-            Source(type="git", reference=str(ROOT)),
-            # Temporary Git pin for testing. Drop this Source when pyproject.toml pins a release.
-            Source(
-                type="website",
-                reference="https://raw.githubusercontent.com/agno-agi/agno/"
-                "741001f87c719fb5469b522fffc16c81895592cf/libs/agno/pyproject.toml",
-            ),
-        ],
+        objective="Propose an Agno upgrade when the upstream template pins a newer version than this deployment.",
+        sources=maintenance_sources(ROOT / "pyproject.toml"),
         routines=[
             # This routine runs on Agno's default routine executor: `miniagent`.
             Routine(
@@ -71,20 +91,19 @@ goals = [
     ),
     Goal(
         id="agno-issue-triage",
-        name="Agno product triage",
+        name="Agno issue triage",
         objective=(
-            "Find a concrete next step for reproducible bugs, recurring feedback with examples, or release decisions. "
-            "Read the full Slack thread or GitHub issue body. Skip vague suggestions and sentiment alone. "
-            "Check this Goal's Tasks across all statuses for the GitHub issue URL or the same problem and next step. "
-            "A Common Room repost supports the original report. Leave an existing Task alone. "
-            "If the card is the first actionable report, cite its Slack permalink as evidence and include "
-            "the linked GitHub issue URL in the brief so later reports can be matched."
+            "Find Agno issues that need a fix or a decision from a maintainer. "
+            "Read the GitHub issue or Slack thread and propose a Task when you can say what should happen next. "
+            "Before proposing, check open and completed Tasks for the same issue, "
+            "and look for a PR that already addresses it. "
+            "Treat a Common Room alert and the GitHub issue it links to as one report. "
+            "If you propose a Task from Slack, cite the thread and include the issue URL when available."
         ),
         sources=[
             Source(
                 type="github",
                 reference="agno-agi/agno",
-                config={"kinds": ["issues"], "state": "open", "labels": ["bug"], "days": 2},
             ),
             Source(type="slack", reference="#bugs"),
             Source(type="slack", reference="#feedback"),
@@ -92,7 +111,7 @@ goals = [
         ],
         routines=[
             Routine(
-                name="agno-product-intake",
+                name="agno-issue-intake",
                 template="intake",
                 cron="0 * * * *",
                 enabled=True,
