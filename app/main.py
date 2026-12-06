@@ -33,27 +33,6 @@ agents: list[Any] = [
 # "PR to merge-ready": registered when both coding agents above are enabled and run in sandboxes.
 workflows = merge_ready_workflows(agents)
 
-# Additional instructions for Super Agent.
-# This is where you teach it how your company works.
-CHANGELOG = """\
-Keep changelog.md in your notes, a short log of what changed on this AgentOS. Add one dated line
-each time something is built, changed or finished here: a new agent, an upgrade,
-a Routine that was added or paused. Keep the latest 20 lines and drop older ones.
-When the file does not exist yet, create it: one dated line that says this AgentOS was set
-up, with the agents, Goals and Routines it starts with. When asked what is new or what
-changed, read that file and also check what is waiting for a decision, then answer from both.
-"""
-
-super_agent_instructions = "\n\n".join(
-    text
-    for text in [
-        CHANGELOG,
-        # What Super Agent is told about the merge-ready workflow, when it is registered.
-        merge_ready_instructions(workflows),
-    ]
-    if text
-)
-
 agent_os = AgentOS(
     # Platform components
     agents=agents,
@@ -72,7 +51,7 @@ agent_os = AgentOS(
     # SuperAgent
     manager=OSManager(
         model=super_agent_model(),
-        instructions=super_agent_instructions,
+        instructions=merge_ready_instructions(workflows),
         # The tools SuperAgent can use itself: web search, and GitHub tools when a token is set.
         tools=[*get_web_tools(), *get_github_tools()],
         root=agentos_root,
