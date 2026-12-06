@@ -12,16 +12,16 @@ SANDBOX_ENABLED = True
 # Cloned repositories available in every sandbox. Can be empty.
 REPOSITORIES: list[Repository] = [Repository("https://github.com/agno-agi/agentos-render", branch="template-demo")]
 LOCAL_CHECKPOINTS = Path(__file__).resolve().parents[1] / "tmp" / "checkpoints"
-# How long a coding agent may work on one request, in seconds. A request that reaches it is stopped
-# and the files from that request are lost. A sandbox is stopped when its work ends, not at the limit.
+# Maximum time in seconds for one coding agent turn. If it times out,
+# the next turn starts from the last saved checkpoint.
 TURN_SECONDS = 3 * 60 * 60
-# How long one AgentCore sandbox may live. It covers the work, restoring the files before it and
-# saving them after it, and must not be longer than MaxLifetime in scripts/aws.py.
+# AgentCore sandbox lifetime in seconds, including time to restore and save the workspace.
+# Keep this at or below the runtime's MaxLifetime in scripts/aws.py.
 AGENTCORE_LIFETIME_SECONDS = 4 * 60 * 60
 
 
 def sandbox_provider() -> Sandbox | None:
-    """Use the selected backend only when sandboxes are enabled in code."""
+    """Use the selected backend when sandboxes are enabled."""
     if not SANDBOX_ENABLED:
         return None
 

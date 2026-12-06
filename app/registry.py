@@ -2,7 +2,7 @@
 AgentOS Registry
 ================
 
-What Super Agent can give the agents it builds: tools, models, functions, knowledge and memory.
+Studio and Super Agent use the tools, models and other resources registered here to build agents, teams and workflows.
 Add here what your agents should be able to use.
 """
 

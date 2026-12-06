@@ -48,8 +48,15 @@ agent_os = AgentOS(
     queue=QueueConfig(durable=True, db=db),
     scheduler_base_url=agentos_url,
     config=str(agentos_root / "app" / "config.yaml"),
-    # SuperAgent
+    # Platform access
+    user_isolation=True,
+    mcp_auth=AgentOSAuth.from_env() if runtime_env != "dev" else None,
+    user_directory=user_directory,
+    authorization=authorization if runtime_env != "dev" else False,
+    # Super Agent
     manager=OSManager(
+        # SuperAgent proactively messages in the slack channel set by AGENTOS_PROACTIVE_CHANNEL
+        proactive=True,
         model=super_agent_model(),
         instructions=merge_ready_instructions(workflows),
         # The tools SuperAgent can use itself: web search, and GitHub tools when a token is set.
@@ -60,19 +67,12 @@ agent_os = AgentOS(
         # A long conversation is summarized if it's over 100,000 tokens at the start of the run.
         # A request that the model refuses as too long is summarized and sent again.
         compaction=Compaction(compact_at_tokens=100_000, on_context_overflow=True),
-        # SuperAgent proactively messages in the slack channel set by AGENTOS_PROACTIVE_CHANNEL
-        proactive=True,
     ),
     # CompanyOS
     company=CompanyConfig(
         goals=goals,
         model=super_agent_model(),
     ),
-    # Who can use the platform
-    user_isolation=True,
-    mcp_auth=AgentOSAuth.from_env() if runtime_env != "dev" else None,
-    user_directory=user_directory,
-    authorization=authorization if runtime_env != "dev" else False,
 )
 attach_interfaces(agent_os)
 app = agent_os.get_app()
