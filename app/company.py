@@ -110,7 +110,6 @@ goals = [
             ),
             Source(type="slack", reference="#bugs"),
             Source(type="slack", reference="#feedback"),
-            Source(type="slack", reference="#alert-social-listening"),
         ],
         routines=[
             Routine(

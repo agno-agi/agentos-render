@@ -69,11 +69,11 @@ agent_os = AgentOS(
     queue=QueueConfig(durable=True, db=db),
     scheduler_base_url=agentos_url,
     config=str(agentos_root / "app" / "config.yaml"),
-    # Super Agent
+    # SuperAgent
     manager=OSManager(
         model=super_agent_model(),
         instructions=super_agent_instructions,
-        # The tools Super Agent can use itself: web search, and GitHub tools when a token is set.
+        # The tools SuperAgent can use itself: web search, and GitHub tools when a token is set.
         tools=[*get_web_tools(), *get_github_tools()],
         root=agentos_root,
         notes=shared_notes,
@@ -81,6 +81,7 @@ agent_os = AgentOS(
         # A long conversation is summarized if it's over 100,000 tokens at the start of the run.
         # A request that the model refuses as too long is summarized and sent again.
         compaction=Compaction(compact_at_tokens=100_000, on_context_overflow=True),
+        # SuperAgent proactively messages in the slack channel set by AGENTOS_PROACTIVE_CHANNEL
         proactive=True,
     ),
     # CompanyOS
