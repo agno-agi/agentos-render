@@ -30,17 +30,6 @@ agents: list[Any] = [
     # create_codex_agent(),
 ]
 
-# Additional instructions for Super Agent.
-# This is where you teach it how your company works.
-CHANGELOG = """\
-Keep changelog.md in your notes, a short log of what changed on this AgentOS. Add one dated line
-each time something is built, changed or finished here: a new agent, an upgrade,
-a Routine that was added or paused. Keep the latest 20 lines and drop older ones.
-When the file does not exist yet, create it: one dated line that says this AgentOS was set
-up, with the agents, Goals and Routines it starts with. When asked what is new or what
-changed, read that file and also check what is waiting for a decision, then answer from both.
-"""
-
 agent_os = AgentOS(
     # Platform components
     agents=agents,
@@ -59,7 +48,6 @@ agent_os = AgentOS(
     manager=OSManager(
         model=super_agent_model(),
         proactive=True,
-        instructions=CHANGELOG,
         # The tools Super Agent can use itself: web search, and GitHub tools when a token is set.
         tools=[*get_web_tools(), *get_github_tools()],
         root=agentos_root,
