@@ -68,11 +68,11 @@ goals = [
         id="agno-issue-triage",
         name="Agno issue triage",
         objective=(
-            "Bring maintainers the one or two Agno issues most worth acting on today. "
+            "Aim to surface 5–10 distinct Agno issues per UTC day that warrant maintainer attention. "
             "Read GitHub issues and Slack threads, then rank candidates across Sources by user impact and urgency. "
             "Prioritize release blockers, regressions blocking users, and maintainer decisions holding up a fix. "
-            "Leave routine feature requests in GitHub. Propose nothing when nothing needs action today. "
-            "Propose at most two new Tasks per UTC day for this Goal, counting proposals from earlier runs today. "
+            "Leave routine feature requests in GitHub. Propose fewer than five, including zero, when fewer qualify. "
+            "Count Tasks already proposed for this Goal today. Stop at 10 new Tasks across all runs each UTC day. "
             "For each, cite the evidence, explain who is affected and why it matters now, and name the next action. "
             "Check existing and completed Tasks and any PR already addressing the issue. "
             "Treat a Common Room alert and its linked GitHub issue as one report. "
