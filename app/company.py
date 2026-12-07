@@ -36,7 +36,6 @@ Follow "Upgrading Agno" in AGENTS.md and explain which changes were included and
 goals = [
     Goal(
         id="this-agentos",
-        sync_on_deploy=True,
         name="AgentOS maintenance",
         objective="Propose an Agno upgrade when the upstream template pins a newer version than this deployment.",
         sources=[
@@ -63,10 +62,10 @@ goals = [
                 name="agentos-maintenance",
             ),
         ],
+        sync_on_deploy=True,
     ),
     Goal(
         id="agno-issue-triage",
-        sync_on_deploy=True,
         name="Agno issue triage",
         objective=(
             "Bring maintainers the one or two Agno issues most worth acting on today. "
@@ -97,5 +96,6 @@ goals = [
                 service_account=routine_worker,
             ),
         ],
+        sync_on_deploy=True,
     ),
 ]
