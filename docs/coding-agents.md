@@ -50,7 +50,3 @@ To connect a coding client to a local API, run `uvx agno connect --url http://lo
 Ask the agent directly for a quick task. For longer work, tell Super Agent, “Hand this to Codex in the background. I'll check back here.” Return to **the same conversation** for the result. You can also look up the saved run in Sessions. If an MCP client disconnects from a direct run, use `get_sessions` and `get_session_runs` to find it.
 
 The template gives each sandbox turn up to three hours. Work submitted through the durable queue has a separate one-hour execution limit by default, including background runs. A later sandbox turn can recover the last saved checkpoint.
-
-## Get a pull request to merge-ready
-
-Give Super Agent a GitHub PR URL and ask it to get the PR to merge-ready. Claude Code and Codex review it independently. The workflow triages their findings and gives Claude up to three rounds to address them in a sandbox. The report includes the reviews and any proposed patch for you to apply. [Workflow implementation](../workflows/merge_ready.py)

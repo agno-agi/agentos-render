@@ -64,38 +64,4 @@ goals = [
         ],
         sync_on_deploy=True,
     ),
-    Goal(
-        id="agno-issue-triage",
-        name="Agno issue triage",
-        objective=(
-            "Aim to surface 5–10 distinct Agno issues per UTC day that warrant maintainer attention. "
-            "Read GitHub issues and Slack threads, then rank candidates across Sources by user impact and urgency. "
-            "Prioritize release blockers, regressions blocking users, and maintainer decisions holding up a fix. "
-            "Leave routine feature requests in GitHub. Propose fewer than five, including zero, when fewer qualify. "
-            "Count Tasks already proposed for this Goal today. Stop at 10 new Tasks across all runs each UTC day. "
-            "For each, cite the evidence, explain who is affected and why it matters now, and name the next action. "
-            "Check existing and completed Tasks and any PR already addressing the issue. "
-            "Treat a Common Room alert and its linked GitHub issue as one report. "
-            "For Slack reports, cite the thread and the issue URL when available."
-        ),
-        sources=[
-            Source(
-                type="github",
-                reference="agno-agi/agno",
-            ),
-            Source(type="slack", reference="#bugs"),
-            Source(type="slack", reference="#feedback"),
-        ],
-        routines=[
-            Routine(
-                name="agno-issue-intake",
-                template="intake",
-                cron="0 * * * *",
-                enabled=True,
-                auto_accept=False,
-                service_account=routine_worker,
-            ),
-        ],
-        sync_on_deploy=True,
-    ),
 ]
