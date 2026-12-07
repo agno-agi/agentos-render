@@ -15,8 +15,7 @@ UPSTREAM = "https://github.com/agno-agi/agentos-render"
 UPSTREAM_PIN = "https://raw.githubusercontent.com/agno-agi/agentos-render/main/pyproject.toml"
 
 
-# These instructions are saved when the Routine is first created.
-# After that, edit the Routine in the Company page.
+# Declared Routine instructions sync on deploy. Edits made in AgentOS are preserved on conflict.
 MAINTENANCE = f"""\
 Check whether the upstream template for this AgentOS is on a newer Agno version.
 
@@ -48,7 +47,7 @@ goals = [
                 type="website",
                 reference=(
                     "https://raw.githubusercontent.com/agno-agi/agno/"
-                    "9dc00b61561a4b0ec70c7d5d134c6d056632f8d1/libs/agno/pyproject.toml"
+                    "af7d49c46516f35d9479d376e69399be31427d16/libs/agno/pyproject.toml"
                 ),
             ),
         ],
