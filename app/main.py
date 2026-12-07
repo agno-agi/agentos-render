@@ -55,11 +55,11 @@ agent_os = AgentOS(
     authorization=authorization if runtime_env != "dev" else False,
     # Super Agent
     manager=OSManager(
-        # SuperAgent proactively messages in the slack channel set by AGENTOS_PROACTIVE_CHANNEL
+        # Super Agent sends proactive updates to the Slack channel set in AGENTOS_PROACTIVE_CHANNEL.
         proactive=True,
         model=super_agent_model(),
         instructions=merge_ready_instructions(workflows),
-        # The tools SuperAgent can use itself: web search, and GitHub tools when a token is set.
+        # The tools Super Agent can use itself: web search, and GitHub tools when a token is set.
         tools=[*get_web_tools(), *get_github_tools()],
         root=agentos_root,
         notes=shared_notes,
