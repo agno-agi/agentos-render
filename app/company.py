@@ -46,7 +46,7 @@ goals = [
                 type="website",
                 reference=(
                     "https://raw.githubusercontent.com/agno-agi/agno/"
-                    "f22e14f6e2d735597e6389f6adfc090aaf77421c/libs/agno/pyproject.toml"
+                    "393b7847860ab82a055e1ba1629518918c87fab5/libs/agno/pyproject.toml"
                 ),
             ),
         ],
