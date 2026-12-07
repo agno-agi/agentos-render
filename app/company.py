@@ -90,7 +90,7 @@ goals = [
             Routine(
                 name="agno-issue-intake",
                 template="intake",
-                cron="0 8 * * *",
+                cron="0 * * * *",
                 enabled=True,
                 auto_accept=False,
                 service_account=routine_worker,
