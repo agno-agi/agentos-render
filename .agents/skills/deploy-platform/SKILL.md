@@ -20,14 +20,14 @@ connect and issue the key, so do steps 3 and 4 straight after step 2.
 ## 1. The repository
 
 Render deploys from a GitHub repository the person owns. If `origin` is still the public
-template, [Make this platform yours](../../../README.md#make-this-platform-yours) in the
+template, [Make this codebase yours](../../../README.md#make-this-codebase-yours) in the
 README has the commands; use a private repository unless they want it public. Push the
 branch to deploy, with their agents, `Dockerfile` and `render.yaml`, and no `.env`.
 
 Before pushing, read [`app/sandbox.py`](../../../app/sandbox.py) and the `agents` list in
 [`app/main.py`](../../../app/main.py). With a coding agent listed and `SANDBOX_ENABLED = True`,
 the Blueprint's `SANDBOX_PROVIDER=agentcore` stops the API from starting until the AWS
-settings in [docs/coding-agents.md](../../../docs/coding-agents.md#aws-agentcore-sandbox) are
+settings in [docs/agentcore.md](../../../docs/agentcore.md) are
 set in Render. Do that setup first, or deploy with sandboxes off and add them later with
 [setup-coding-agents](../setup-coding-agents/SKILL.md).
 
@@ -95,6 +95,16 @@ conflict with it; `RUNTIME_ENV` and `OPENAI_API_KEY` are the exception and keep 
 dashboard values. Keep the database: every conversation, agent built in Studio and CompanyOS
 record is in it.
 
-Coding agents and their sandboxes on the deployed platform are set up with
-[setup-coding-agents](../setup-coding-agents/SKILL.md), and more than one API instance in
-[docs/scaling.md](../../../docs/scaling.md).
+To enable hosted coding agents, follow [setup-coding-agents](../setup-coding-agents/SKILL.md).
+
+## Scale the API on Render
+
+Create a Render Key Value instance in the same workspace and region as `agentos-api`
+(Virginia in this Blueprint). Use its internal connection URL for `REDIS_URL` and complete
+the [shared scaling setup](../../../docs/scaling.md#prepare-the-first-instance) with one API instance.
+[Render Key Value guide](https://render.com/docs/key-value)
+
+In [render.yaml](../../../render.yaml), change `numInstances` from `1` to `2` on the
+`agentos-api` web service. Push to the connected branch and sync the Blueprint. Then run the
+[cross-instance checks](../../../docs/scaling.md#add-the-second-instance).
+[Render scaling reference](https://render.com/docs/blueprint-spec#scaling)

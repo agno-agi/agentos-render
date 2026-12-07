@@ -306,7 +306,7 @@ def show_connection(values: dict[str, str], region: str) -> None:
     console.print(
         "Create an access key for ApplicationUser in IAM and enter it directly in your host's secret settings."
     )
-    console.print("[dim]Follow docs/coding-agents.md to deploy the API, test checkpoint recovery, and clean up.[/dim]")
+    console.print("[dim]Follow docs/agentcore.md to deploy the API, test checkpoint recovery, and clean up.[/dim]")
 
 
 def show_code(code: str, language: str) -> None:

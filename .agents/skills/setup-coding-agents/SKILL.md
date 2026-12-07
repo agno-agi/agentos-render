@@ -51,7 +51,7 @@ in. If they have no preference, recommend both, on the plans they already pay fo
 ## 2. Sign them in
 
 Each coding agent uses a plan when it has a plan sign-in, and an API key otherwise. The
-table in [the coding agents guide](../../../docs/coding-agents.md#sign-a-coding-agent-in-a-plan-or-an-api-key) says
+table in [the coding agents guide](../../../docs/coding-agents.md#plan-sign-in) says
 which one wins.
 
 **`claude-1` on a Claude plan.** The person runs this in their own terminal, not through
@@ -66,7 +66,7 @@ their editor (`code .env`, `cursor .env`, or `open -t .env` on a Mac) and ask th
 into `CLAUDE_1_OAUTH_TOKEN`. A terminal editor opened from your shell hangs the session.
 
 **`codex-1` on a ChatGPT plan.** Have the person follow the
-[dedicated sign-in steps](../../../docs/coding-agents.md#sign-a-coding-agent-in-a-plan-or-an-api-key)
+[dedicated sign-in steps](../../../docs/coding-agents.md#plan-sign-in)
 in their own terminal. They create a new temporary folder, sign in, and copy the one-line
 credential into `CODEX_1_AUTH_JSON` in their editor. Once they have saved it, they can
 delete that temporary folder. Verify only that the setting is present.
@@ -166,14 +166,14 @@ requests in YOUR-ORG/YOUR-REPO." For the deployed platform, use the same command
 
 Tell the person there are two ways to hand work over, one for a quick task and one for a long
 one. They are in
-[Hand work over from your own Claude](../../../docs/coding-agents.md#hand-work-over-from-your-own-claude).
+[Hand off work from an MCP client](../../../docs/coding-agents.md#hand-off-work-from-an-mcp-client).
 
 ## On the deployed platform
 
 On a deployed platform, sandboxes run on AWS AgentCore instead of Docker, and checkpoints are
 kept in S3.
 Do this once the platform is deployed with [deploy-platform](../deploy-platform/SKILL.md).
-Follow [AWS AgentCore sandbox](../../../docs/coding-agents.md#aws-agentcore-sandbox) in
+Follow [the AgentCore guide](../../../docs/agentcore.md) in
 order:
 
 1. **AWS profile.** Activate `.venv` (`./scripts/setup_venv.sh` if it is missing). Add
@@ -185,7 +185,7 @@ order:
    for "Sandbox resources are ready". `scripts/aws.py status` prints the settings again later.
 4. **The API's own key.** The person creates an access key for the printed `ApplicationUser`
    in the AWS console. It never passes through you.
-5. **Host settings first, code second.** The person sets the variables in the docs' table,
+5. **Host settings first, code second.** The person sets the connection settings printed by `scripts/aws.py status`,
    plus each coding agent's sign-in and `GH_TOKEN`, in the host's environment settings. Only
    then push the `app/main.py` and `app/sandbox.py` changes: with sandboxes on and no AWS
    settings, the API does not start.

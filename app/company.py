@@ -3,12 +3,9 @@ CompanyOS
 =========
 """
 
-import re
-import tomllib
 from pathlib import Path
 
 from agno.company import Goal, Routine, Source
-from packaging.requirements import Requirement
 
 from app.auth import routine_worker
 
@@ -16,32 +13,6 @@ ROOT = Path(__file__).resolve().parents[1]
 # The upstream template for this AgentOS.
 UPSTREAM = "https://github.com/agno-agi/agentos-render"
 UPSTREAM_PIN = "https://raw.githubusercontent.com/agno-agi/agentos-render/main/pyproject.toml"
-
-
-def maintenance_sources(manifest: Path) -> list[Source]:
-    sources = [
-        Source(type="website", reference=UPSTREAM_PIN),
-        Source(type="git", reference=str(manifest)),
-    ]
-    with manifest.open("rb") as file:
-        dependencies = tomllib.load(file)["project"]["dependencies"]
-
-    for dependency in dependencies:
-        requirement = Requirement(dependency)
-        if requirement.name.lower() != "agno" or not requirement.url:
-            continue
-        # A release pin gives its own version. For a Git pin, read the version at that commit.
-        match = re.fullmatch(
-            r"git\+https://github\.com/agno-agi/agno(?:\.git)?@([0-9a-fA-F]{40})(?:#.*)?", requirement.url
-        )
-        if match:
-            sources.append(
-                Source(
-                    type="website",
-                    reference=f"https://raw.githubusercontent.com/agno-agi/agno/{match[1]}/libs/agno/pyproject.toml",
-                )
-            )
-    return sources
 
 
 # These instructions are saved when the Routine is first created.
@@ -59,17 +30,28 @@ intake_goal_source with the upstream template Source, its evidence link and cont
 Always use proposal_key="upgrade-agno-<target-version>" for that release, including on later scans.
 
 In the Task brief, ask a coding agent to compare {UPSTREAM} with this deployment,
-apply the relevant updates and open a PR against this deployment's repository and branch
-(agno-agi/agentos-render, base template-demo).
+apply the relevant updates and open a PR against this deployment's repository and branch.
 Follow "Upgrading Agno" in AGENTS.md and explain which changes were included and why.
 """
 
 goals = [
     Goal(
         id="this-agentos",
+        sync_on_deploy=True,
         name="AgentOS maintenance",
         objective="Propose an Agno upgrade when the upstream template pins a newer version than this deployment.",
-        sources=maintenance_sources(ROOT / "pyproject.toml"),
+        sources=[
+            Source(type="website", reference=UPSTREAM_PIN),
+            Source(type="git", reference=str(ROOT / "pyproject.toml")),
+            # Remove this trial Source when Agno is pinned to a published version.
+            Source(
+                type="website",
+                reference=(
+                    "https://raw.githubusercontent.com/agno-agi/agno/"
+                    "9dc00b61561a4b0ec70c7d5d134c6d056632f8d1/libs/agno/pyproject.toml"
+                ),
+            ),
+        ],
         routines=[
             # This routine runs on Agno's default routine executor: `miniagent`.
             Routine(
@@ -85,6 +67,7 @@ goals = [
     ),
     Goal(
         id="agno-issue-triage",
+        sync_on_deploy=True,
         name="Agno issue triage",
         objective=(
             "Bring maintainers the one or two Agno issues most worth acting on today. "
