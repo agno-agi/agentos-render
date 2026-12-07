@@ -4,11 +4,12 @@ You can give Claude Code (`claude-1`) or Codex (`codex-1`) a repository and ask 
 
 ## Run your first task
 
-This branch enables Claude Code and Codex with Docker sandboxes locally. For a hosted deployment, configure [AgentCore](agentcore.md) and the agent credentials before deploying.
+The starter ships with both agents disabled. If you enable one without a sandbox, its commands run in the API container with access to the host's files and environment. Use Docker for a local sandbox. For production, follow the [AgentCore setup](agentcore.md) before enabling an agent.
 
-1. Follow the [local setup](../README.md#or-run-it-yourself). Codex uses `OPENAI_API_KEY`. To use Claude, set `ANTHROPIC_API_KEY` in `.env`. For a subscription, see [Plan sign-in](#plan-sign-in).
-2. Run `docker compose up -d --build` from the repository root. Compose builds the API and sandbox images.
-3. In the AgentOS UI, open each agent you configured and ask it to try this:
+1. Start with the [local platform setup](../README.md#or-run-it-yourself). Codex can use the existing `OPENAI_API_KEY`. For Claude, add `ANTHROPIC_API_KEY` to `.env`. To use a subscription, follow [Plan sign-in](#plan-sign-in).
+2. In [app/main.py](../app/main.py), uncomment the import and matching factory call for each agent you want. In [app/sandbox.py](../app/sandbox.py), set `SANDBOX_ENABLED = True`.
+3. In [compose.yaml](../compose.yaml), uncomment the Docker socket mount under `agentos-api` and the entire `agno-sandbox` service. From the repository root, run `docker compose up -d --build`. Compose builds the sandbox image and gives the local API access to the Docker daemon.
+4. In the AgentOS UI, open each enabled agent and ask it to run this task:
 
    > Create a file named sandbox-check.txt containing a random word. Read the file back and tell me the word.
 
