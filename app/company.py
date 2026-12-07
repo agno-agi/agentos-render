@@ -37,11 +37,20 @@ Follow "Upgrading Agno" in AGENTS.md and explain which changes were included and
 goals = [
     Goal(
         id="this-agentos",
+        sync_on_deploy=True,
         name="AgentOS maintenance",
         objective="Propose an Agno upgrade when the upstream template pins a newer version than this deployment.",
         sources=[
             Source(type="website", reference=UPSTREAM_PIN),
             Source(type="git", reference=str(ROOT / "pyproject.toml")),
+            # Remove this trial Source when Agno is pinned to a published version.
+            Source(
+                type="website",
+                reference=(
+                    "https://raw.githubusercontent.com/agno-agi/agno/"
+                    "9dc00b61561a4b0ec70c7d5d134c6d056632f8d1/libs/agno/pyproject.toml"
+                ),
+            ),
         ],
         routines=[
             # This routine runs on Agno's default routine executor: `miniagent`.

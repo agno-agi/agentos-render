@@ -1,16 +1,18 @@
 # AgentOS: The Agent Platform for Your Company
 
-AgentOS gives your company one place to build, run and manage its agents. Run coding agents like Claude Code and Codex, automate day-to-day work with custom agents and workflows, and build agents that serve your customers. AgentOS is open source, runs in your cloud and stores conversations and traces in your database.
+AgentOS gives your company one place to build, run, and manage its agents. Automate day-to-day work with custom agents and workflows, and build agents that serve your customers. AgentOS is open source, runs in your cloud, and gives you complete control of your data.
 
 ## What's included
 
-- **Super Agent.** The agent your team talks to about the platform. Ask it to build an agent, run one you already have or hand a task to the right agent.
-- **CompanyOS** organizes large bodies of work into goals, projects and tasks. Your team approves tasks, tracks progress and reviews the results.
-- **Custom agents, teams and workflows** for your team or your customers. Create them in Studio, write them in Python or ask Super Agent to build them for you.
-- **Coding agents like Claude Code and Codex** take on the long tail of engineering work for your team. Run them from the AgentOS UI or an MCP client, or ask Super Agent to hand them a task.
-- **Everything your agents need to do their work.** Agents can draw on company knowledge, remember past conversations, learn from experience, read and write files, and use tools to work with your systems.
+- **Super Agent.** The agent your team talks to about the platform. Ask it to build an agent, run one you already have, create a Project, or give the right agent a Task.
+- **CompanyOS.** Give your agents a Goal to work toward. For example, the included AgentOS maintenance Goal checks the upstream template every Monday. When it finds a newer Agno version, it proposes an upgrade Task for your team to review.
+- **Custom agents, teams, and workflows** for your team and your customers. Create them in Studio, write them in Python, or ask Super Agent to build them for you. Try asking it to build Dot, an agent that turns what your team shares into notes and connects related ideas over time.
+- **Coding agents.** Add Claude Code and Codex to your agent platform with `/setup-coding-agents`. Give them work in the AgentOS UI, through Super Agent, or from an MCP client.
 
 Use the [AgentOS UI](https://os.agno.com) to chat with agents, inspect runs and traces, and track their work. This template runs locally with Docker and deploys to Render.
+
+> [!TIP]
+> Connect your Claude, ChatGPT, Claude Code or Codex to your AgentOS over MCP. Use your favorite MCP client to build and run swarms of agents.
 
 ## Get started
 
@@ -45,20 +47,19 @@ Once [localhost:8000/docs](http://localhost:8000/docs) loads:
 
 1. Sign in at [os.agno.com](https://os.agno.com).
 2. Choose **Connect OS**, select a local connection, and enter `http://localhost:8000`.
-3. Open **Super Agent** and tell it what you're working on.
+3. Open **Super Agent** and choose "Help me set my first Goal. Ask me what I want to achieve."
 
-### Connect Slack
+## Deploy to Render
 
-Follow the [Slack interface setup](https://docs.agno.com/agent-platform/connect-slack).
-Set `SLACK_BOT_TOKEN` and `SLACK_SIGNING_SECRET` on the API, and set
-`AGENTOS_PROACTIVE_CHANNEL` to the reporting channel's ID or name. Invite the bot to
-that channel. Everyone in it can read the Goal decisions Super Agent posts there,
-including details of Tasks they may not be able to open in AgentOS. To act on a post,
-reply in its thread and mention the bot.
+To deploy your AgentOS, follow the [Render deployment guide](https://docs.agno.com/agent-platform/deploy-render) or ask your coding agent to run [/deploy-platform](.agents/skills/deploy-platform/SKILL.md).
+
+## Connect Slack
+
+Follow the [Slack interface setup](https://docs.agno.com/agent-platform/connect-slack). Set `SLACK_BOT_TOKEN`, `SLACK_SIGNING_SECRET` and `AGENTOS_PROACTIVE_CHANNEL`.
 
 ## Skills
 
-This codebase comes with skills that teach your coding agent how to work on your platform, from setting it up to deploying it. Ask it to run the one you need:
+This codebase comes with skills that teach your coding agent how to work on your platform, from setting it up to deploying it. Ask it to run the skill you need:
 
 | When you want to | Run the skill |
 | --- | --- |
@@ -69,18 +70,6 @@ This codebase comes with skills that teach your coding agent how to work on your
 | Write evals to test an agent | [/create-evals](.agents/skills/create-evals/SKILL.md) |
 | Find out why an agent falls short and fix it | [/improve](.agents/skills/improve/SKILL.md) |
 | Deploy to Render | [/deploy-platform](.agents/skills/deploy-platform/SKILL.md) |
-
-## Make this platform yours
-
-Create an empty private repository on GitHub, then push this one to it:
-
-```sh
-git remote rename origin upstream
-git remote add origin https://github.com/YOUR-ORG/YOUR-REPO.git
-git push -u origin HEAD
-```
-
-Your code now lives in your repository. The template stays available as `upstream`, so you can pull its updates later.
 
 ## Local development
 
@@ -105,10 +94,22 @@ With PostgreSQL running, test Super Agent with evals:
 python -m evals --tag smoke
 ```
 
+## Make this codebase yours
+
+Create an empty private repository on GitHub, then push this one to it:
+
+```sh
+git remote rename origin upstream
+git remote add origin https://github.com/YOUR-ORG/YOUR-REPO.git
+git push -u origin HEAD
+```
+
+Your code now lives in your repository. The template stays available as `upstream`, so you can pull its updates later.
+
 ## Learn more
 
 - [Build your first agent](https://docs.agno.com/agent-platform/first-agent)
-- [Run coding agents](https://docs.agno.com/agent-platform/coding-agents)
+- [Run coding agents](docs/coding-agents.md)
 - [Organize work with CompanyOS](https://docs.agno.com/agent-platform/company-os)
 - [Deploy to Render](https://docs.agno.com/agent-platform/deploy-render)
 - [Scale the platform](https://docs.agno.com/agent-platform/scaling)

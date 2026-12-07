@@ -123,8 +123,9 @@ any required migrations there, and verify that the existing Goal is still readab
   version pinned in this repository's `pyproject.toml` with the one the template pins and, when
   the template's is newer, proposes one Task, "Upgrade to Agno X". It proposes nothing else and
   accepts nothing.
-- Declarations seed the database once. Saved Goals, Sources and Routines keep later edits,
-  so change saved records through the UI or API, not only in code.
+- For Goals with `sync_on_deploy=True`, deploys update a declared name or objective when the
+  saved field still matches the previous declaration. A conflicting edit made in AgentOS is kept.
+  Edit existing Sources and Routine instructions through the UI or API on this pin.
 - Leave Routine executors unset to use Agno's default. Explicit executors must be registered
   agents, teams or workflows.
 - Assign sandboxed coding Tasks explicitly to `claude-1` or `codex-1`.

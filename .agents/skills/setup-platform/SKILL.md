@@ -62,7 +62,7 @@ Offer these. If the person has already asked for one, go on to it.
   test user would not be theirs to change. It is saved in this platform's database. For one
   kept as a file in this repository, use [create-agent](../create-agent/SKILL.md).
 - **Their own repository.** `origin` still points at the public template.
-  [Make this platform yours](../../../README.md#make-this-platform-yours) in the README has
+  [Make this codebase yours](../../../README.md#make-this-codebase-yours) in the README has
   the three commands.
 - **Coding agents.** Claude Code and Codex, each in a sandbox of its own:
   [setup-coding-agents](../setup-coding-agents/SKILL.md).
