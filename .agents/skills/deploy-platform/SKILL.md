@@ -84,10 +84,10 @@ connected with a shared secret will need to reconnect and sign in.
 
 - `/health` answers and `/docs` loads.
 - `/agents` with no token is refused.
-- The AgentOS UI connects and Super Agent answers the person. With sign-in on, a new person
-  has the `member` role, which runs agents but not Super Agent; Super Agent needs the
-  `platform` role. Give it to the people who should have it in the AgentOS UI's user
-  management, or through the `/authz` API.
+- The AgentOS UI connects and Super Agent answers the person. New users get the `platform`
+  role by default and can use Super Agent. Before onboarding external users, set
+  `default_role` to `member` in [app/auth.py](../../../app/auth.py) and redeploy.
+  Grant `platform` access as needed in the AgentOS UI or through the `/authz` API.
 - With MCP set up: a POST to `/mcp` with no token is refused and the person's client
   connects. A plain `GET /mcp` shows nothing either way.
 
