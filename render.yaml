@@ -1,7 +1,7 @@
 # AgentOS on Render. The deploy-platform skill covers deployment and sign-in.
 
 projects:
-  - name: AgentOS
+  - name: agent-platform
     environments:
       - name: Production
         services:
