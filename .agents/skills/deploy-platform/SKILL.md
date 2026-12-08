@@ -26,8 +26,10 @@ want it public. If `origin` points to the template, rename it to `upstream` and 
 For the first push, confirm `git ls-remote origin` succeeds and returns no refs. Review
 `git status` and commit the files the person wants to deploy. Keep `.env` and credentials
 out of Git. Follow [Make this codebase yours](../../../README.md#make-this-codebase-yours)
-to keep the original branch locally and create a fresh `main` with the same files. Verify
-`git rev-list --count main` returns `1`, then run `git push -u origin main`.
+to keep the original branch locally and create a fresh `main` with the same files.
+Skip the branch rename if there is no local `main`. On a retry, reuse the initial
+commit you already prepared. Verify `git rev-list --count main` returns `1`, then
+run `git push -u origin main`.
 
 If the remote already has commits, use its existing deployment branch and history.
 Never force-push during deployment.

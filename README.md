@@ -96,38 +96,17 @@ python -m evals --tag smoke
 
 ## Make this codebase yours
 
-Create an empty private repository on GitHub. In your local clone, run `git status`
-and commit the files you want to deploy, including any new agents. Keep `.env` and
-credentials out of the commit.
-
-If `origin` still points to the template, connect your repository.
+Create an empty private repository on GitHub. From your template clone on `main`,
+commit any changes you want to keep, then publish the files as one initial commit.
 
 ```sh
 git remote rename origin upstream
 git remote add origin https://github.com/YOUR-ORG/YOUR-REPO.git
-```
-
-Run `git ls-remote origin`. Continue only if it succeeds and prints nothing.
-For a repository that already has commits, use its existing branch and history.
-
-For the first push, keep the original local `main` branch as `template-main`
-and start a fresh `main` from the files in your current commit. Check that
-`git diff --cached --name-only` is empty. Skip the rename if you have no local
-branch named `main`. If you already created the initial commit, go straight to the push.
-
-```sh
 git branch -m main template-main
 git checkout --orphan main HEAD
 git commit -m "Initialize agent platform"
+test "$(git rev-list --count main)" = 1 && git push -u origin main
 ```
-
-Check that `git rev-list --count main` prints `1`, then publish.
-
-```sh
-git push -u origin main
-```
-
-Keep working on `main`. Future commits go to your repository with a normal `git push`.
 
 ## Learn more
 
