@@ -19,10 +19,18 @@ connect and issue the key, so do steps 3 and 4 straight after step 2.
 
 ## 1. The repository
 
-Render deploys from a GitHub repository the person owns. If `origin` is still the public
-template, [Make this codebase yours](../../../README.md#make-this-codebase-yours) in the
-README has the commands; use a private repository unless they want it public. Push the
-branch to deploy, with their agents, `Dockerfile` and `render.yaml`, and no `.env`.
+Deploy from a GitHub repository the person owns. Use a private repository unless they
+want it public. If `origin` points to the template, rename it to `upstream` and set
+`origin` to their repository.
+
+For the first push, confirm `git ls-remote origin` succeeds and returns no refs. Review
+`git status` and commit the files the person wants to deploy. Keep `.env` and credentials
+out of Git. Follow [Make this codebase yours](../../../README.md#make-this-codebase-yours)
+to keep the original branch locally and create a fresh `main` with the same files. Verify
+`git rev-list --count main` returns `1`, then run `git push -u origin main`.
+
+If the remote already has commits, use its existing deployment branch and history.
+Never force-push during deployment.
 
 Before pushing, read [`app/sandbox.py`](../../../app/sandbox.py) and the `agents` list in
 [`app/main.py`](../../../app/main.py). With a coding agent listed and `SANDBOX_ENABLED = True`,
