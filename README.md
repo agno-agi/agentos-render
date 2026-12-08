@@ -96,8 +96,9 @@ python -m evals --tag smoke
 
 ## Make this codebase yours
 
-Create an empty private repository on GitHub. From your template clone on `main`,
-commit any changes you want to keep, then publish the files as one initial commit.
+In your local template clone, commit your changes on `main`. Create an empty private
+repository on GitHub, then use its URL below. Your new repository will start with
+one commit containing those files.
 
 ```sh
 git remote rename origin upstream
