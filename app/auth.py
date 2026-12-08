@@ -7,5 +7,7 @@ platform = Role("platform", scopes=[*READ, *RUN, *PLATFORM])
 routines = Role("routines", scopes=[*ROUTINES])
 
 routine_worker = ServiceAccount(name="routine-worker", role=routines)
-user_directory = UserDirectory(default_role=member)
+# New users get platform access so they can use Super Agent and manage shared Goals, Tasks and Routines.
+# In production, set default_role=member before onboarding users and grant platform access as needed.
+user_directory = UserDirectory(default_role=platform)
 authorization = Authorization(roles=[member, platform, routines], service_accounts=[routine_worker])
