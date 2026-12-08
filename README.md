@@ -96,15 +96,15 @@ python -m evals --tag smoke
 
 ## Make this codebase yours
 
-In your local template clone, commit your changes on `main`. Create an empty private
-repository on GitHub, then use its URL below. Your new repository will start with
-one commit containing those files.
+Create an empty private repository on GitHub and use the commands below to commit and
+push your changes. Your new repository will start with one commit containing those files.
 
 ```sh
 git remote rename origin upstream
 git remote add origin https://github.com/YOUR-ORG/YOUR-REPO.git
 git branch -m main template-main
 git checkout --orphan main HEAD
+# Use git add <path> for any new or modified files you want to include.
 git commit -m "Initialize agent platform"
 test "$(git rev-list --count main)" = 1 && git push -u origin main
 ```
