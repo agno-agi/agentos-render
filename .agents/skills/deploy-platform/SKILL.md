@@ -39,7 +39,7 @@ settings in [docs/agentcore.md](../../../docs/agentcore.md) are
 set in Render. Do that setup first, or deploy with sandboxes off and add them later with
 [setup-coding-agents](../setup-coding-agents/SKILL.md).
 
-The Blueprint creates a project named **AgentOS** with a **Production** environment. To use
+The Blueprint creates a project named **agent-platform** with a **Production** environment. To use
 another name, change `projects[0].name` in `render.yaml` before the first deploy.
 
 ## 2. The Blueprint
