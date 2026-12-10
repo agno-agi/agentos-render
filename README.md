@@ -55,7 +55,11 @@ To deploy your AgentOS, follow the [Render deployment guide](https://docs.agno.c
 
 ## Connect Slack
 
-Follow the [Slack interface setup](https://docs.agno.com/agent-platform/connect-slack). Set `SLACK_BOT_TOKEN`, `SLACK_SIGNING_SECRET` and `AGENTOS_PROACTIVE_CHANNEL`.
+Follow the [Slack interface setup](https://docs.agno.com/agent-platform/connect-slack). Set `SLACK_BOT_TOKEN` and `SLACK_SIGNING_SECRET`. To receive proactive updates, also set `AGENTOS_PROACTIVE_CHANNEL`.
+
+If you already have a Slack app, add `message.channels` and `message.groups` under **Event Subscriptions → Subscribe to bot events**. People can then reply without another mention in public and private channel threads Super Agent has joined.
+
+When Slack is configured, Super Agent has tools to read channel history and threads, post messages, and reply in threads. These tools use the bot’s Slack access from Slack, the AgentOS UI, and MCP.
 
 ## Skills
 
@@ -66,7 +70,6 @@ This codebase comes with skills that teach your coding agent how to work on your
 | Set up the platform | [/setup-platform](.agents/skills/setup-platform/SKILL.md) |
 | Turn on coding agents | [/setup-coding-agents](.agents/skills/setup-coding-agents/SKILL.md) |
 | Build a new agent | [/create-agent](.agents/skills/create-agent/SKILL.md) |
-| Change an agent: new tools, new behavior or a bug fix | [/extend-agent](.agents/skills/extend-agent/SKILL.md) |
 | Write evals to test an agent | [/create-evals](.agents/skills/create-evals/SKILL.md) |
 | Find out why an agent falls short and fix it | [/improve](.agents/skills/improve/SKILL.md) |
 | Deploy to Render | [/deploy-platform](.agents/skills/deploy-platform/SKILL.md) |
