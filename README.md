@@ -55,11 +55,7 @@ To deploy your AgentOS, follow the [Render deployment guide](https://docs.agno.c
 
 ## Connect Slack
 
-Follow the [Slack interface setup](https://docs.agno.com/agent-platform/connect-slack). Set `SLACK_BOT_TOKEN` and `SLACK_SIGNING_SECRET`. To receive proactive updates, also set `AGENTOS_PROACTIVE_CHANNEL`.
-
-If you already have a Slack app, add `message.channels` and `message.groups` under **Event Subscriptions → Subscribe to bot events**. People can then reply without another mention in public and private channel threads Super Agent has joined.
-
-When Slack is configured, Super Agent has tools to read channel history and threads, post messages, and reply in threads. These tools use the bot’s Slack access from Slack, the AgentOS UI, and MCP.
+Follow the [Slack interface setup](https://docs.agno.com/agent-platform/connect-slack). Set `SLACK_BOT_TOKEN` and `SLACK_SIGNING_SECRET`. To receive proactive updates, set `AGENTOS_PROACTIVE_CHANNEL`.
 
 ## Skills
 
