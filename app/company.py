@@ -15,7 +15,7 @@ UPSTREAM = "https://github.com/agno-agi/agentos-render"
 UPSTREAM_PIN = "https://raw.githubusercontent.com/agno-agi/agentos-render/main/pyproject.toml"
 
 
-# Enable sync_on_deploy to sync later changes.
+# Set sync_on_deploy=True to apply edits from this file the next time you deploy.
 MAINTENANCE = f"""\
 Check whether the upstream template for this AgentOS is on a newer Agno version.
 
