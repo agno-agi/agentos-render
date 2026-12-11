@@ -71,7 +71,7 @@ In the Render service's **Environment**, the person sets:
 
 | Variable | Value |
 | --- | --- |
-| `AGENTOS_URL` | The public HTTPS URL, with no trailing slash. Scheduling and MCP sign-in use it. |
+| `AGENTOS_URL` | The public HTTPS URL, with no trailing slash. MCP sign-in uses it. |
 | `JWT_VERIFICATION_KEY` | The whole public PEM, with real line breaks and no quotes around it. |
 | `RUNTIME_ENV` | `prd`, in the same save as the key. With `prd` and no key the API refuses to start. |
 | What the agents need | For example `ANTHROPIC_API_KEY` or `CLAUDE_1_OAUTH_TOKEN` for `claude-1`. [example.env](../../../example.env) lists them. |
