@@ -1,6 +1,6 @@
 ---
 name: deploy-platform
-description: Deploy this AgentOS to Render through its Blueprint, turn on sign-in and check the live platform. Use when the person wants the platform live or in production, wants to redeploy or update what is deployed, or wants a production setting or credential changed.
+description: Deploy this AgentOS to Render through its Blueprint, configure the public URL for scheduling and MCP sign-in, and check the live platform. Use when the person wants the platform live or in production, wants to redeploy or update what is deployed, or wants a production setting or credential changed.
 ---
 
 # Deploy the platform on Render
@@ -71,7 +71,7 @@ In the Render service's **Environment**, the person sets:
 
 | Variable | Value |
 | --- | --- |
-| `AGENTOS_URL` | The public HTTPS URL, with no trailing slash. MCP sign-in uses it. |
+| `AGENTOS_URL` | The Render service’s public HTTPS URL without a trailing slash. The scheduler and MCP sign-in use this URL. |
 | `JWT_VERIFICATION_KEY` | The whole public PEM, with real line breaks and no quotes around it. |
 | `RUNTIME_ENV` | `prd`, in the same save as the key. With `prd` and no key the API refuses to start. |
 | What the agents need | For example `ANTHROPIC_API_KEY` or `CLAUDE_1_OAUTH_TOKEN` for `claude-1`. [example.env](../../../example.env) lists them. |

@@ -21,6 +21,7 @@ from app.settings import super_agent_model
 from db import get_postgres_db
 
 runtime_env = getenv("RUNTIME_ENV", "prd")
+agentos_url = getenv("AGENTOS_URL", "http://127.0.0.1:8000")
 agentos_root = Path(__file__).resolve().parent.parent
 db = get_postgres_db()
 
@@ -41,8 +42,7 @@ agent_os = AgentOS(
     tracing=True,
     scheduler=True,
     queue=QueueConfig(durable=True, db=db),
-    # Keep scheduled runs on the instance that claimed them during rolling deploys.
-    scheduler_base_url="http://127.0.0.1:8000",
+    scheduler_base_url=agentos_url,
     config=str(agentos_root / "app" / "config.yaml"),
     # Platform access
     user_isolation=True,
